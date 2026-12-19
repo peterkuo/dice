@@ -24,7 +24,7 @@ Each sound is synthesized locally from a collision. Stronger impacts are louder.
 
 ## Installation, offline use and updates
 
-On iPhone and iPad use Safari → Share → Add to Home Screen. On Android phones and tablets use Chrome → ⋮ → Install or Add to Home screen. Launch once online from the icon to cache the app. The site and Home Screen app keep the cached version until you choose **? → Check for updates and install**. An active motion session or a roll defers the new version to the next launch. Clearing the cache may remove the installed release.
+On iPhone and iPad use Safari → Share → Add to Home Screen. On Android phones and tablets use Chrome → ⋮ → Install or Add to Home screen. Launch once online from the icon to cache the app. Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. An active motion session or a roll defers the new version to the next launch. Clearing the cache may remove the installed release.
 
 To keep this version, use **Ctrl+S**, **⌘S** or **? → Download offline HTML** before updating. Open the file on its own in a JavaScript-enabled browser. It never updates itself, even online. Download another copy for a newer version. Automatic language selection follows the first browser language and falls back to English. Settings offers 18 languages. A link such as `?lang=zh-TW` overrides the saved language for one visit.
 
