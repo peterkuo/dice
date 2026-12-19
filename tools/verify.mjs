@@ -127,7 +127,10 @@ test('opening and worker replacement keep the installed release until a manual r
 });
 
 test('only a click checks for updates and work in progress prevents a reload', async () => {
-  for (const busy of [false,true]) {
+  for (const [phase,motionState,busy] of [
+    ['ready','enable',false], ['ready','waiting',true], ['ready','active',true],
+    ['rolling','enable',true], ['locked','enable',true]
+  ]) {
     let checks = 0, reloads = 0;
     const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
       trash:{disabled:!busy}, undo:{disabled:true}};
@@ -139,7 +142,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {serviceWorker:{register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', phase, motionState,
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(checks,0);
@@ -158,4 +161,120 @@ test('reserve extra space below the top inset and provide public names for every
   const names = JSON.parse(read('tools/directory-names.json'));
   assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
   for (const label of Object.values(names)) assert.ok(typeof label === 'string' && label.trim());
+});
+
+const {Cup, Sensor, top, normals, radius, height}=createRequire(import.meta.url)('../physics.js');
+
+test('opposite sides sum to seven and initial faces agree with the view',()=>{
+  normals.forEach((n,i)=>assert.equal(n.dot(normals[5-i]),-1));
+  assert.deepEqual(new Cup(3).scores(),[4,1,5]);
+});
+
+test('linear forces follow the device, including landscape, reversed polarity and gravity-only sensors',()=>{
+  for (const sign of [-1,1]) for (const angle of [0,90,180,270]) {
+    const s=new Sensor();
+    const axes=(x,y,z)=>{
+      const a=angle*Math.PI/180;
+      return {x:sign*(x*Math.cos(a)-y*Math.sin(a)),y:sign*(x*Math.sin(a)+y*Math.cos(a)),z:sign*z};
+    };
+    let now=1000;
+    const sample=(x=0,flat=false)=>s.sample({
+      accelerationIncludingGravity:axes(x,flat?0:9.81,flat?9.81:0),
+      acceleration:axes(x,0,0)},angle,now+=16);
+    assert.ok(sample().upright);
+    assert.equal(sample(15).shaking,false);
+    for(let i=0;i<9;i++) sample(12);
+    const reading=sample(12);
+    assert.ok(reading.shaking && reading.gravity[0]<-80);
+    assert.ok(sample(-12).gravity[0]>80);
+    for(let i=0;i<50;i++) sample(0,true);
+    assert.equal(s.tilt,1);
+    assert.equal(sample(0,true).shaking,false);
+  }
+  const s=new Sensor();
+  assert.equal(s.sample({},0,40),undefined);
+  for (let i=0;i<60;i++) {
+    const t=i/59*Math.PI/2;
+    const reading=s.sample({accelerationIncludingGravity:{x:0,y:9.8*Math.cos(t),z:9.8*Math.sin(t)}},0,i*17);
+    assert.equal(reading.shaking,false);
+  }
+  assert.ok(s.tilt>.9);
+});
+
+test('a measured shake produces collisions and settles without rolling the faces again',()=>{
+  for(let count=1;count<=6;count++){
+    const cup=new Cup(count);
+    let wall=false, pair=false;
+    for(let i=0;i<175;i++) {
+      const wave=Math.sin(i*.18);
+      cup.step({gravity:[125*wave,-48+130*Math.cos(i*.18),65*wave],spin:[-45,25,70*wave]});
+      for(const contact of cup.world.contacts) {
+        if (contact.bi.mass && contact.bj.mass) pair=true;
+        else wall=true;
+      }
+      for(const {position:p} of cup.bodies) {
+        assert.ok(p.y>0 && p.y<height && Math.hypot(p.x,p.z)<radius);
+      }
+    }
+    assert.ok(wall && (count===1 || pair));
+    let steps=0;
+    while(!cup.step()) assert.ok(++steps<350);
+    for(const [i,b] of cup.bodies.entries()) {
+      assert.equal(top(b.quaternion).value,top(cup.spread[i].quaternion).value);
+      assert.ok(top(b.quaternion).alignment>.9999);
+      assert.equal(b.position.y,.5);
+      assert.equal(b.velocity.length(),0);
+      for(const other of cup.bodies.slice(i+1)) assert.ok(other.position.distanceTo(b.position)>.998);
+    }
+  }
+});
+
+test('a stack is separated with its upward values preserved',()=>{
+  const c=new Cup(2);
+  c.bodies[0].position.set(0,.5,0);
+  c.bodies[1].position.set(0,1.5,0);
+  for(let i=0;i<350 && !c.step();i++) {}
+  assert.ok(c.bodies[0].position.distanceTo(c.bodies[1].position)>=1);
+  assert.deepEqual(c.scores().sort(),[1,4]);
+});
+
+test('browser build contains local physics and the complete dependency notice',()=>{
+  assert.ok(offlineHTML().includes(read('THIRD_PARTY.txt').trim()));
+  assert.doesNotMatch(read('cannon.js'),/require\(/);
+  const sandbox={result:null};
+  runInNewContext(read('cannon.js')+'\n'+read('physics.js')+'\nresult=new Dice.Cup(2).scores().join();', sandbox);
+  assert.equal(sandbox.result,'4,1');
+});
+
+test('Pages links and sitemap cover the default and all 18 languages',()=>{
+  const url='https://peterkuo.github.io/webDice/';
+  const html=read('index.html');
+  assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+  const links=[...html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
+  const expected=[['x-default',url],...Object.keys(messages).map(lang=>[lang,url+'?lang='+lang])];
+  assert.deepEqual(links.map(m=>m.slice(1)),expected);
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)/g)].map(m=>m[1]),expected.map(row=>row[1]));
+  assert.ok(read('README.md').includes(']('+url+')'));
+});
+
+test('both shoulders of the dome deflect an upward throw inward before the crown',()=>{
+  function impact(x) {
+    const cup=new Cup(1);
+    const b=cup.bodies[0];
+    b.position.set(x,1,0);
+    b.quaternion.set(0,0,0,1);
+    b.velocity.set(0,24,0);
+    for (let i=0;i<60;i++) {
+      cup.step();
+      if (cup.world.contacts.length) return {y:b.position.y,vx:b.velocity.x,vy:b.velocity.y};
+    }
+    assert.fail('Throw missed the cover');
+  }
+  const center=impact(0);
+  assert.ok(center.vy<0 && Math.abs(center.vx)<1);
+  for (const x of [-1.4,1.4]) {
+    const side=impact(x);
+    assert.ok(side.y<center.y-.4);
+    assert.ok(side.vx*x<0);
+  }
 });

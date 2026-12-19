@@ -21,6 +21,9 @@ export function offlineHTML() {
     .replace(/ *<!-- web:install -->[\s\S]*?<!-- \/web:install -->\n/, '    <p data-text="fixedVersion"></p>\n')
     .replace(/<a href="\.\/LICENSE" dir="ltr">([^<]+)<\/a>/, (_, label) =>
       '<details dir="ltr" lang="en"><summary>' + label + '</summary><pre>' + notice + '</pre></details>')
+    .replace('<a href="./THIRD_PARTY.txt" dir="ltr">cannon-es · MIT</a>', () =>
+      '<details dir="ltr" lang="en"><summary>cannon-es · MIT</summary><pre>' +
+      read('THIRD_PARTY.txt').replaceAll('&','&amp;').replaceAll('<','&lt;') + '</pre></details>')
     .replace('</body>', () => scripts.join('\n') + '\n</body>');
 }
 

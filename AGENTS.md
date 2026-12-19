@@ -3,9 +3,9 @@
 此為獨立的 GitHub Pages Web App。先讀全域指示指定的共用庫，或相鄰的 ../webapp-kit/AGENTS.md 及其共用章節。無法存取時，讀 [完整規則快照](docs/WEBAPP-RULES.md)。本專案的具體例外優先。用繁體中文溝通。
 
 - 先查 README.md、docs/HANDOFF.md、docs/RIGHTS.md 和 Git 工作區。保留既有修改。新偏好依共用流程維護，不在多個專案重複改寫。
-- 計數器、加號圖示只是起點。依使用者需求替換核心功能、補齊各語系文字和實測，更新交接與授權文件。不要直接發布示範內容。
-- 修改後執行 `node tools/offline.mjs`、`node --test tools/verify.mjs` 及產品測試，確認離線檔與來源同步。用 `node tools/preview.mjs` 預覽。按階段本機存檔。
-- 收到明確「存檔並發布」才依共用流程發布。確認該 App 的 GitHub 目的地、隱私、授權與 Pages 設定，乾淨的 main 使用 `node tools/publish.mjs`，不可跳過版本更新。另行等待 Pages 部署並核對線上版號及離線檔。
+- 先與使用者來回討論，確認範圍後問「要開始實做嗎？」等明確同意才實作。
+- 修改後執行 `node tools/offline.mjs`、`node --test tools/verify.mjs` 及產品測試，確認離線檔與來源同步。用 `node tools/preview.mjs` 預覽。提供預覽後問「要不要 git & gh？」未獲同意先保留工作區，不暫存或提交。只同意 Git 就只做本機提交。
+- 明確同意 Git 與 GH 後才依共用流程存檔並發布。確認該 App 的 GitHub 目的地、隱私、授權與 Pages 設定，乾淨的 main 使用 `node tools/publish.mjs`，不可跳過版本更新。另行等待 Pages 部署並核對線上版號及離線檔。
 
 ## 新 App 必備
 
@@ -15,4 +15,6 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- 維持骰寶器材的透明圓頂、金屬底座、側面透視、實際搖動、直立停穩、放平俯視的實物操作。停穩後不能因轉動視角改變點數。持續支援無感應器的觸控和桌機操作。只呈現個別骰子點數，不加總，以適用不同玩法。
+- 修改物理或權限流程要重跑碰撞、感應模擬和離線測試，指令見 README。區分實機、合成事件和視窗模擬。
+- 引擎與授權使用本機 cannon.js 和 THIRD_PARTY.txt。新增資源時同步核對預覽、快取、單檔與授權。

@@ -1,8 +1,7 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  return count === 0;
+  return phase === 'ready' && !['waiting','active'].includes(motionState);
 }
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

@@ -1,0 +1,181 @@
+// Optional desktop acceptance tests. Use a running preview and a clean browser profile.
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+import {mkdtempSync, readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const preview=process.argv[2] || 'http://127.0.0.1:4173/';
+const browser=await chromium.launch({channel:'msedge'});
+try {
+  const errors=[];
+  const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844},locale:'zh-TW'});
+  const page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(8500);
+  await page.goto(preview);
+  assert.equal(await page.title(),'webDice · 3D dice cup');
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('lang'),'zh-TW');
+  const withoutApi=await context.newPage();
+  await withoutApi.addInitScript(()=>{delete window.DeviceMotionEvent;});
+  await withoutApi.goto(preview);
+  assert.equal(await withoutApi.locator('#motion').getAttribute('data-state'),'unsupported');
+  assert.ok(await withoutApi.locator('#motion').isDisabled());
+  await withoutApi.close();
+  const codes=await page.locator('option').evaluateAll(nodes=>nodes.slice(1).map(n=>n.value));
+  for (const [w,h] of [[320,568],[390,844],[360,800],[768,1024],[800,1280],[960,720],[1440,900]]) {
+    for (const [width,height] of [[w,h],[h,w]]) {
+      await page.setViewportSize({width,height});
+      const issues=await page.evaluate(codes=>{
+        const problems=[];
+        const checks=['#help','#language','#roll','#subtract','#add','#motion','#cup'];
+        for (const code of codes) {
+          choice=code;
+          translate();
+          const visible=checks.filter(q=>!document.querySelector(q).hidden);
+          for (const q of visible) {
+            const e=document.querySelector(q);
+            const box=e.getBoundingClientRect();
+            if (box.right>innerWidth+.5||box.bottom>innerHeight+.5||box.x<0||box.y<0||
+                box.width<43.9||box.height<43.9||e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)
+              problems.push([code,q,box.x,box.y,box.width,box.height,e.scrollWidth,e.scrollHeight]);
+          }
+          const initial=motion.getBoundingClientRect();
+          for (const state of ['enable','waiting','denied','retry','active','needsHttps','unsupported']) {
+            motionState=state;
+            refresh();
+            const box=motion.getBoundingClientRect();
+            if (motion.scrollWidth>motion.clientWidth+1 || motion.scrollHeight>motion.clientHeight+1 ||
+                box.y!==initial.y || !motion.textContent.trim() || motion.hidden)
+              problems.push([code,state,box.y,box.width,motion.scrollWidth,motion.scrollHeight]);
+          }
+          motionState='enable';
+          refresh();
+          if (document.documentElement.scrollWidth>innerWidth) problems.push([code,'width']);
+        }
+        return problems;
+      },codes);
+      assert.deepEqual(issues,[],width+'x'+height+' '+JSON.stringify(issues.slice(0,3)));
+    }
+  }
+  console.log('18 languages × 14 viewports');
+  await page.setViewportSize({width:390,height:844});
+  await page.selectOption('#language','ja');
+  await page.reload();
+  assert.equal(await page.locator('html').getAttribute('lang'),'ja');
+  await page.goto(preview+'?lang=ar');
+  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+  await page.selectOption('#language','auto');
+  assert.equal(await page.locator('html').getAttribute('lang'),'zh-TW');
+  const state=()=>page.locator('#motion').getAttribute('data-state');
+  assert.equal(await state(),'enable');
+  const position=await page.locator('#motion').boundingBox();
+  await page.evaluate(()=>{DeviceMotionEvent.requestPermission=async()=>'denied';});
+  await page.tap('#motion');
+  await page.waitForFunction(()=>motionState==='denied');
+  await page.tap('#roll');
+  await page.waitForFunction(()=>seen);
+  assert.equal(await state(),'denied');
+  const result=await page.locator('#status').innerText();
+  assert.equal(result,await page.evaluate(()=>cup.scores().join(' · ')));
+  assert.equal((await page.locator('#motion').boundingBox()).y,position.y);
+  await page.evaluate(()=>{DeviceMotionEvent.requestPermission=async()=>'granted';});
+  await page.tap('#motion');
+  assert.equal(await state(),'waiting');
+  await page.evaluate(()=>dispatchEvent(new DeviceMotionEvent('devicemotion')));
+  await page.waitForFunction(()=>motionState==='retry');
+  assert.equal(await page.locator('#status').innerText(),result);
+  await page.tap('#motion');
+  // Use realistic sample timing. Send linear acceleration separately from gravity.
+  async function sample(mode,count) {
+    await page.evaluate(async([mode,count])=>{
+      for (let i=0;i<count;i++) {
+        const tilt=(mode==='lower'?i/count:mode==='flat'?1:0)*Math.PI/2;
+        const x=mode==='shake'?16*Math.sin(i*.42):0, y=mode==='shake'?12*Math.cos(i*.42):0;
+        dispatchEvent(new DeviceMotionEvent('devicemotion',{acceleration:{x,y,z:0},
+          accelerationIncludingGravity:{x,y:y+9.81*Math.cos(tilt),z:9.81*Math.sin(tilt)}}));
+        await new Promise(r=>setTimeout(r,17));
+      }
+    },[mode,count]);
+  }
+  await sample('still',3);
+  assert.equal(await state(),'active');
+  await page.waitForFunction(()=>motionState==='retry');
+  assert.equal(await page.locator('#status').innerText(),result);
+  await page.tap('#motion');
+  await sample('still',5);
+  await page.tap('#help');
+  await page.waitForTimeout(3600);
+  await page.tap('#close');
+  await page.waitForFunction(()=>motionState==='waiting');
+  await sample('still',5);
+  assert.equal(await state(),'active');
+  assert.equal(await page.locator('#status').innerText(),result);
+  await page.tap('#subtract');
+  await page.tap('#add');
+  console.log('Unsupported API, denied permission, invalid data, signal loss, retry and help recovery passed');
+  const coords=()=>page.locator('#roll').boundingBox();
+  const initial=await coords();
+  await sample('still',14);
+  assert.equal(await page.evaluate(()=>motionState==='active' && phase==='ready'),true);
+  await sample('shake',34);
+  assert.equal(await page.evaluate(()=>phase),'rolling');
+  assert.deepEqual(await coords(),initial);
+  await sample('still',25);
+  await page.waitForFunction(()=>phase==='locked');
+  const scores=await page.evaluate(()=>cup.scores());
+  assert.equal(await page.evaluate(()=>view),0);
+  await sample('lower',42);
+  await sample('flat',18);
+  await page.waitForFunction(()=>seen);
+  assert.deepEqual(await page.evaluate(()=>cup.scores()),scores);
+  assert.equal(await page.locator('#status').innerText(),scores.join(' · '));
+  assert.deepEqual(await coords(),initial);
+  await sample('still',22);
+  await sample('shake',17);
+  assert.equal(await page.evaluate(()=>phase),'rolling');
+  assert.equal(await state(),'active');
+  await page.tap('#motion');
+  assert.equal(await state(),'enable');
+  await page.waitForFunction(()=>seen);
+  await page.tap('#add');
+  await page.tap('#cup');
+  await page.waitForFunction(()=>seen);
+  assert.equal(await page.evaluate(()=>cup.scores().length),4);
+  console.log('Permission denial, retry, shake, upright stop, tilt, repeat, tap, stable controls',scores);
+  const dir=mkdtempSync(join(tmpdir(),'webDice-'));
+  const file=join(dir,'webDice.html');
+  for (const key of ['Control+s','Meta+s','link']) {
+    if (key==='link') await page.tap('#help');
+    const pending=page.waitForEvent('download');
+    if (key==='link') await page.click('#offline');
+    else await page.keyboard.press(key);
+    const dl=await pending;
+    await dl.saveAs(file);
+    assert.deepEqual(readFileSync(file),readFileSync('offline.html'));
+  }
+  await context.setOffline(true);
+  await page.reload();
+  assert.equal(await page.locator('#count').innerText(),'4');
+  await page.tap('#roll');
+  await page.waitForFunction(()=>seen);
+  const offline=await browser.newContext({offline:true});
+  const single=await offline.newPage();
+  single.on('pageerror',e=>errors.push(e.message));
+  single.setDefaultTimeout(9000);
+  await single.goto(pathToFileURL(file).href);
+  await single.selectOption('#language','fr');
+  await single.reload();
+  assert.equal(await single.locator('html').getAttribute('lang'),'fr');
+  await single.click('#roll');
+  await single.waitForFunction(()=>seen);
+  assert.equal(await single.evaluate(()=>cup.scores().length),3);
+  assert.equal(await single.locator('#status').innerText(),await single.evaluate(()=>cup.scores().join(' · ')));
+  assert.deepEqual(errors,[]);
+  console.log('Downloads, offline website, separate offline file and roll passed');
+} finally {
+  await browser.close();
+}
