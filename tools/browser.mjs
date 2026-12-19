@@ -119,7 +119,8 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(8500);
   await page.goto(preview);
-  assert.equal(await page.title(),'webDice · 3D dice cup');
+  assert.equal(await page.title(),'骰盅');
+  assert.equal(await page.getAttribute('meta[name="apple-mobile-web-app-title"]','content'),'骰盅');
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
   await page.reload();
   assert.equal(await page.locator('html').getAttribute('lang'),'zh-TW');
