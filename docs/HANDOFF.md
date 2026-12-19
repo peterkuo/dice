@@ -28,4 +28,4 @@
 - 指令見 [README](../README.md)。重建 offline.html 後 19 項 Node 測試通過，包含材質、衰減、音效不影響落點、圓頂兩側向內反彈、中央撞頂、方向與極性、疊骰保面、載入與手動更新模擬。Windows Edge 自動化通過 18 語系 × 14 組視窗、語言偏好、拒絕後重試、合成動作、連續兩局、俯視點數、觸控、按鈕位置、Ctrl+S、模擬 Meta+S、說明下載、網站斷網重載、獨立無網路 file:// 語言與擲骰。額外模擬四組手機及平板安全區。有聲版驗收使用連接埠 4897。
 - 已登記共用 webApps.html。區網 HTTP 入口只支援點擊，手機搖動請從正式 HTTPS 入口開始。公開 [webApps](https://peterkuo.github.io/webApps/) 清單由發布工具在 Pages 部署驗證後同步。重試前核對 git rev-parse HEAD、git ls-remote origin refs/heads/main、線上 version.js、首頁及公開清單唯一列。
 - 待 HTTPS 實機測 iPhone、iPad Safari、Android 手機與平板 Chrome，含裝置音量、靜音鍵、切換 App 復原、主畫面、權限、重力方向、輕搖靈敏度、旋轉鎖定、放倒過程、防誤觸、工具列伸縮、頂端清晰度、效能、離線冷開及手動升版。Mac 快捷鍵、各語系母語校對待測。
-- 發布工具為 node tools/publish.mjs，若首次推送後尚未啟用 Pages，設定來源後重跑。英文 README、canonical、19 個語言入口與 sitemap.xml 已備妥。未設定 GoatCounter 或 Google 驗證，未確認索引。商標初查見 RIGHTS.md。
+- 發布工具為 node tools/publish.mjs，v001 已推送並啟用 HTTPS Pages。首次同步目錄時，範本的工具路徑多往上一層。本專案已改由 tools/publish.mjs 往上兩層尋找相鄰的 webapp-kit，請保留這項修正。共用範本未改動。英文 README、canonical、19 個語言入口與 sitemap.xml 已備妥。未設定 GoatCounter 或 Google 驗證，未確認索引。商標初查見 RIGHTS.md。
