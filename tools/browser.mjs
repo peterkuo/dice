@@ -10,7 +10,7 @@ const preview=process.argv[2] || 'http://127.0.0.1:4173/';
 const browser=await chromium.launch({channel:'msedge'});
 try {
   const errors=[];
-  const context=await browser.newContext({hasTouch:true,viewport:{width:390,height:844},locale:'zh-TW'});
+  const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844},locale:'zh-TW'});
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(8500);
@@ -28,7 +28,7 @@ try {
   const noSound=await context.newPage();
   await noSound.addInitScript(()=>{window.AudioContext=window.webkitAudioContext=undefined;});
   await noSound.goto(preview);
-  await noSound.tap('#roll');
+  await noSound.tap('#cup');
   await noSound.waitForFunction(()=>audio.blocked);
   assert.ok(await noSound.locator('#soundNotice').innerText());
   await noSound.waitForFunction(()=>seen);
@@ -39,7 +39,7 @@ try {
       await page.setViewportSize({width,height});
       const issues=await page.evaluate(codes=>{
         const problems=[];
-        const checks=['#sound','#help','#language','#roll','#subtract','#add','#motion','#cup'];
+        const checks=['#sound','#help','#settings','#motion','#cup'];
         for (const code of codes) {
           choice=code;
           translate();
@@ -52,6 +52,8 @@ try {
               problems.push([code,q,box.x,box.y,box.width,box.height,e.scrollWidth,e.scrollHeight]);
           }
           const initial=motion.getBoundingClientRect();
+          const head=el('help').getBoundingClientRect();
+          if (innerWidth>innerHeight ? head.left>=initial.left : head.top>=initial.top) problems.push([code,'rotation']);
           for (const state of ['enable','waiting','denied','retry','active','needsHttps','unsupported']) {
             motionState=state;
             refresh();
@@ -70,22 +72,62 @@ try {
     }
   }
   console.log('18 languages × 14 viewports');
+  // Check the actual physical edges with both landscape rotations. The
+  // browser surface rotates while the controls stay anchored to the handset.
+  const rotated=await context.newPage();
+  const cdp=await context.newCDPSession(rotated);
+  await rotated.goto(preview);
+  for(const [w,h] of [[390,844],[820,1180]]) for(const turn of [0,90,180,270]){
+    const side=turn%180!==0;
+    await rotated.setViewportSize({width:side?h:w,height:side?w:h});
+    const edge=['top','left','bottom','right'][turn/90];
+    const insets={top:0,bottom:0,left:0,right:0};
+    insets[edge]=52;
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets});
+    await rotated.evaluate(angle=>{
+      const o=screen.orientation;
+      Object.defineProperty(o,'type',{configurable:true,value:['portrait-primary','landscape-primary','portrait-secondary','landscape-secondary'][angle/90]});
+      Object.defineProperty(o,'angle',{configurable:true,value:angle});
+      o.dispatchEvent(new Event('change'));
+    },turn);
+    await rotated.waitForFunction(turn=>Number(document.documentElement.dataset.turn)===turn,turn);
+    const header=await rotated.locator('#settings').boundingBox();
+    const footer=await rotated.locator('#motion').boundingBox();
+    const distance=b=>[b.y,b.x,h-b.y-b.height,h-b.x-b.width][turn/90];
+    assert.ok(distance(header)>=52+28 && distance(footer)>h-100,JSON.stringify({turn,header,footer}));
+    await rotated.tap('#settings');
+    for(const id of ['add','subtract','audioEnabled','language','close']) {
+      const b=await rotated.locator('#'+id).boundingBox();
+      assert.ok(b.width>=44 && b.height>=44 && b.x>=0 && b.y>=0 && b.x+b.width<=(side?h:w) && b.y+b.height<=(side?w:h));
+    }
+    await rotated.tap('#close');
+  }
+  await rotated.close();
+  console.log('Both side edges, inverted view, safe areas and settings on phone and tablet passed');
   await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.locator('#roll').count(),0);
+  assert.ok(await page.locator('#count').isHidden());
+  await page.tap('#settings');
+  await page.tap('#audioEnabled');
+  assert.equal(await page.evaluate(()=>audio.enabled),false);
+  await page.tap('#audioEnabled');
   await page.selectOption('#language','ja');
   await page.reload();
   assert.equal(await page.locator('html').getAttribute('lang'),'ja');
   await page.goto(preview+'?lang=ar');
   assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+  await page.tap('#settings');
   await page.selectOption('#language','auto');
+  await page.tap('#close');
   assert.equal(await page.locator('html').getAttribute('lang'),'zh-TW');
   const speaker=page.locator('#sound');
-  const bottom=await page.locator('#roll').boundingBox();
+  const bottom=await page.locator('#cup').boundingBox();
   assert.equal(await speaker.getAttribute('aria-pressed'),'true');
   assert.equal(await page.evaluate(()=>!!audio.ctx),false);
   await speaker.tap();
   await page.reload();
   assert.equal(await speaker.getAttribute('aria-pressed'),'false');
-  await page.tap('#roll');
+  await page.tap('#cup');
   await page.waitForFunction(()=>seen);
   assert.equal(await page.evaluate(()=>!!audio.ctx),false);
   await page.tap('#help');
@@ -95,7 +137,7 @@ try {
   await page.tap('#close');
   assert.equal(await speaker.getAttribute('aria-pressed'),'false');
   await speaker.tap();
-  assert.deepEqual(await page.locator('#roll').boundingBox(),bottom);
+  assert.deepEqual(await page.locator('#cup').boundingBox(),bottom);
   await page.reload();
   assert.equal(await speaker.getAttribute('aria-pressed'),'true');
   console.log('Blocked audio fallback, mute persistence, preview without unmuting and control positions passed');
@@ -105,7 +147,7 @@ try {
   await page.evaluate(()=>{DeviceMotionEvent.requestPermission=async()=>'denied';});
   await page.tap('#motion');
   await page.waitForFunction(()=>motionState==='denied');
-  await page.tap('#roll');
+  await page.tap('#cup');
   await page.waitForFunction(()=>seen);
   assert.equal(await state(),'denied');
   await page.waitForFunction(()=>audio.serial>0 && !audio.sources.size);
@@ -115,6 +157,8 @@ try {
   assert.equal((await page.locator('#motion').boundingBox()).y,position.y);
   await page.evaluate(()=>{DeviceMotionEvent.requestPermission=async()=>'granted';});
   await page.tap('#motion');
+  assert.ok(await page.locator('#retry').isVisible());
+  await page.tap('#retry');
   assert.equal(await state(),'waiting');
   await page.evaluate(()=>dispatchEvent(new DeviceMotionEvent('devicemotion')));
   await page.waitForFunction(()=>motionState==='retry');
@@ -126,8 +170,9 @@ try {
       for (let i=0;i<count;i++) {
         const tilt=(mode==='lower'?i/count:mode==='flat'?1:0)*Math.PI/2;
         const x=mode==='shake'?16*Math.sin(i*.42):0, y=mode==='shake'?12*Math.cos(i*.42):0;
+        const side=mode==='side';
         dispatchEvent(new DeviceMotionEvent('devicemotion',{acceleration:{x,y,z:0},
-          accelerationIncludingGravity:{x,y:y+9.81*Math.cos(tilt),z:9.81*Math.sin(tilt)}}));
+          accelerationIncludingGravity:{x:x+(side?9.81:0),y:y+(side?0:9.81*Math.cos(tilt)),z:9.81*Math.sin(tilt)}}));
         await new Promise(r=>setTimeout(r,17));
       }
     },[mode,count]);
@@ -145,10 +190,12 @@ try {
   await sample('still',5);
   assert.equal(await state(),'active');
   assert.equal(await page.locator('#status').innerText(),result);
+  await page.tap('#settings');
   await page.tap('#subtract');
   await page.tap('#add');
+  await page.tap('#close');
   console.log('Unsupported API, denied permission, invalid data, signal loss, retry and help recovery passed');
-  const coords=()=>page.locator('#roll').boundingBox();
+  const coords=()=>page.locator('#cup').boundingBox();
   const initial=await coords();
   await sample('still',14);
   assert.equal(await page.evaluate(()=>motionState==='active' && phase==='ready'),true);
@@ -157,17 +204,32 @@ try {
   assert.ok(await page.evaluate(()=>audio.serial)>beforeShake);
   assert.equal(await page.evaluate(()=>phase),'rolling');
   assert.deepEqual(await coords(),initial);
-  await sample('still',25);
+  await page.setViewportSize({width:844,height:390});
+  await sample('side',47);
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.turn),'90');
+  assert.ok(await page.evaluate(()=>phase==='rolling' && cup.bodies.some(b=>b.position.x < -1.3)));
+  await sample('flat',30);
+  assert.equal(await page.evaluate(()=>phase==='rolling' && target===0 && !seen),true);
+  await page.setViewportSize({width:390,height:844});
+  await sample('still',35);
   await page.waitForFunction(()=>phase==='locked');
   const scores=await page.evaluate(()=>cup.scores());
   assert.equal(await page.evaluate(()=>view),0);
   const beforeReveal=await page.evaluate(()=>audio.serial);
+  await sample('side',28);
+  await sample('flat',28);
+  assert.equal(await page.evaluate(()=>view===0 && !seen),true);
+  await sample('still',30);
   await sample('lower',42);
   await sample('flat',18);
   await page.waitForFunction(()=>seen);
   assert.deepEqual(await page.evaluate(()=>cup.scores()),scores);
   assert.equal(await page.evaluate(()=>audio.serial),beforeReveal);
   assert.equal(await page.locator('#status').innerText(),scores.join(' · '));
+  assert.ok(await page.locator('#cup').isDisabled());
+  assert.equal(await page.locator('#status').evaluate(e=>getComputedStyle(e).clipPath),'inset(50%)');
+  await page.evaluate(()=>el('cup').click());
+  assert.deepEqual(await page.evaluate(()=>cup.scores()),scores);
   assert.deepEqual(await coords(),initial);
   await sample('still',22);
   await sample('shake',17);
@@ -181,7 +243,9 @@ try {
   await page.waitForFunction(()=>seen);
   assert.equal(await page.evaluate(()=>audio.serial),afterMute);
   await speaker.tap();
+  await page.tap('#settings');
   await page.tap('#add');
+  await page.tap('#close');
   await page.tap('#cup');
   await page.waitForFunction(()=>seen);
   assert.equal(await page.evaluate(()=>cup.scores().length),4);
@@ -199,8 +263,8 @@ try {
   }
   await context.setOffline(true);
   await page.reload();
-  assert.equal(await page.locator('#count').innerText(),'4');
-  await page.tap('#roll');
+  assert.equal(await page.locator('#count').textContent(),'4');
+  await page.tap('#cup');
   await page.waitForFunction(()=>seen);
   assert.ok(await page.evaluate(()=>audio.serial>0 && !audio.blocked));
   const offline=await browser.newContext({offline:true});
@@ -208,10 +272,11 @@ try {
   single.on('pageerror',e=>errors.push(e.message));
   single.setDefaultTimeout(9000);
   await single.goto(pathToFileURL(file).href);
+  await single.click('#settings');
   await single.selectOption('#language','fr');
   await single.reload();
   assert.equal(await single.locator('html').getAttribute('lang'),'fr');
-  await single.click('#roll');
+  await single.click('#cup');
   await single.waitForFunction(()=>seen);
   assert.equal(await single.evaluate(()=>cup.scores().length),3);
   assert.equal(await single.locator('#status').innerText(),await single.evaluate(()=>cup.scores().join(' · ')));

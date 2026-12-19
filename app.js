@@ -20,7 +20,7 @@ function translate() {
   showSound();
   refresh();
   language.value = choice || 'auto';
-  for (const id of ['language','help','close','add','subtract']) el(id).setAttribute('aria-label',t[id]);
+  for (const id of ['language','help','settings','close','add','subtract']) el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
 }
 language.onchange = () => {
@@ -37,16 +37,37 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+function openPanel(settings) {
+  el('guide').dataset.text=settings ? 'settings' : 'help';
+  el('guide').textContent=labels[el('guide').dataset.text];
+  el('options').hidden=!settings;
+  el('manual').hidden=settings;
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+el('help').onclick=()=>openPanel(false);
+el('settings').onclick=()=>openPanel(true);
 
 const draw=makeRenderer(document.querySelector('canvas'));
 const sensor=new Dice.Sensor();
 const motion=el('motion'), statusLine=el('status');
 const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches;
-motion.hidden=!touch;
-motion.parentElement.classList.toggle('withMotion',touch);
-// Insecure origins can hide the API entirely. Check the connection first.
-const motionBlocked=!window.isSecureContext ? 'needsHttps' :
+let portrait;
+function orient() {
+  // A touch laptop's desktop orientation describes its monitor, not the cup.
+  if (!touch || (window.orientation===undefined && /Win|Mac|Linux x86/.test(navigator.platform))) return;
+  const screenInfo=screen.orientation;
+  const angle=screenInfo?.angle ?? window.orientation ?? 0;
+  const frame=Dice.orientation(angle,screenInfo?.type);
+  // Once portrait is known, do not rebase motion during screen rotation.
+  if (portrait===undefined || screenInfo?.type?.startsWith('portrait')) portrait=frame.portrait;
+  document.documentElement.dataset.turn=frame.portrait===portrait ? frame.turn : (angle-portrait+360)%360;
+}
+orient();
+screen.orientation?.addEventListener?.('change',orient);
+window.addEventListener('orientationchange',orient);
+window.addEventListener('resize',orient);
+const motionBlocked=!touch ? 'unsupported' : !window.isSecureContext ? 'needsHttps' :
   !window.DeviceMotionEvent ? 'unsupported' : null;
 let motionState=motionBlocked || 'enable';
 let signalTimer, subscribed=false;
@@ -57,6 +78,7 @@ const sound=el('sound'), audio=new DiceAudio.Player(showSound);
 try { audio.enabled=localStorage.getItem('webDice.sound')!=='off'; } catch {}
 let noticeTimer, hitDelay=0;
 function showSound() {
+  el('audioEnabled').checked=audio.enabled;
   const failed=audio.enabled && audio.blocked;
   sound.classList.toggle('fault',failed);
   sound.setAttribute('aria-pressed',String(audio.enabled));
@@ -67,6 +89,7 @@ function showSound() {
   el('soundNotice').textContent=failed && !dialog.open ? labels.soundBlocked : '';
   noticeTimer=setTimeout(()=>{el('soundNotice').textContent='';},4000);
 }
+el('audioEnabled').onchange=()=>sound.click();
 sound.onclick=()=>{
   audio.enabled=!audio.enabled;
   try { localStorage.setItem('webDice.sound',audio.enabled?'on':'off'); } catch {}
@@ -92,23 +115,22 @@ function refresh() {
   el('subtract').disabled=total<=1 || phase==='rolling';
   el('add').disabled=total>=6 || phase==='rolling';
   const showResult=phase==='locked' && seen;
+  el('retry').hidden=motionState!=='denied';
   motion.dataset.state=motionState;
   motion.disabled=!!motionBlocked || motionState==='waiting';
   const caption=motion.querySelector('span');
-  if (caption.textContent!==labels[motionState]) caption.textContent=labels[motionState];
-  motion.setAttribute('aria-pressed',String(motionState==='active'));
-  motion.title=motionState==='active' ? labels.disable : labels[motionState];
-  statusLine.classList.toggle('result',showResult);
-  el('cup').setAttribute('aria-label',phase==='locked'&&!seen ? labels.reveal : labels.roll);
-  if (showResult) {
-    statusLine.textContent=cup.scores().join(' · ');
-    return;
-  }
-  let key='tap';
-  if (phase==='rolling') key=manual?'rolling':'stand';
-  else if (phase==='locked') key='tilt';
-  else if (motionState==='active') key='shake';
-  statusLine.textContent=labels[key];
+  let hint=labels[motionState];
+  if (motionState==='unsupported') hint=labels.tap;
+  else if (['enable','needsHttps','retry'].includes(motionState)) hint+=' · '+labels.tap;
+  if (caption.textContent!==hint) caption.textContent=hint;
+  const enabled=motionState==='active';
+  motion.setAttribute('aria-pressed',String(enabled));
+  motion.title=enabled ? labels.disable : hint;
+  const button=el('cup');
+  button.disabled=enabled || phase==='rolling' || motionState==='waiting';
+  button.setAttribute('aria-label',enabled ? labels.shake : labels.tap);
+  // Keep the result accessible to screen readers without adding a scoreboard.
+  statusLine.textContent=showResult ? cup.scores().join(' · ') : '';
 }
 
 let spread=1;
@@ -121,11 +143,16 @@ function animate(now) {
   const elapsed=lastFrame ? Math.min(.067,(now-lastFrame)/1000) : 1/60;
   lastFrame=now;
   if (phase==='rolling') {
+    // Do not integrate stale acceleration or substitute upright gravity during a dropout.
+    if (!manual && (dialog.open || motionState==='waiting' || (drive && now-lastForce>150))) {
+      lastFrame=0;
+      return;
+    }
     remainder+=elapsed;
     hitDelay=0;
     while (remainder>=Dice.dt) {
       remainder-=Dice.dt;
-      const active=(!manual && now-lastForce<100) ? drive : null;
+      const active=manual ? null : drive;
       const rested=cup.step(active);
       hitDelay+=Dice.dt;
       if (rested) {
@@ -148,9 +175,10 @@ function animate(now) {
   else lastFrame=0;
 }
 
-function begin(byButton) {
+function begin(byTap) {
   spread=1;
-  manual=byButton;
+  manual=byTap;
+  drive=null;
   restingSince=null;
   phase='rolling';
   seen=false;
@@ -173,19 +201,14 @@ function change(n) {
 }
 el('subtract').onclick=()=>change(total-1);
 el('add').onclick=()=>change(total+1);
-el('roll').onclick=()=>begin(true);
 el('cup').onclick=()=>{
-  if (phase==='locked' && !seen) {
-    manual=true;
-    target=1;
-    schedule();
-  } else begin(true);
+  if (!el('cup').disabled) begin(true);
 };
 
 function onMotion(event) {
   if (document.hidden || dialog.open) return;
   const now=performance.now();
-  const reading=sensor.sample(event,screen.orientation?.angle ?? window.orientation ?? 0,now);
+  const reading=sensor.sample(event,portrait ?? 0,now);
   if (!reading) return;
   if (motionState!=='active') {
     motionState='active';
@@ -194,21 +217,19 @@ function onMotion(event) {
   if (reading.upright) uprightSince??=now;
   else uprightSince=null;
   const deliberate=reading.shaking && sensor.burst>=90;
-  if (phase!=='rolling' && now>protectedUntil && deliberate &&
-      (phase==='ready' || (uprightSince!==null && now-uprightSince>120))) {
-    begin(false);
-  }
+  const rearmed=uprightSince!==null && now-uprightSince>120;
+  if (now>protectedUntil && ((phase==='ready' && (deliberate || reading.sideways)) ||
+      (phase==='locked' && deliberate && rearmed))) begin(false);
   if (manual) return;
   if (phase==='rolling') {
-    // Once held upright and still, let the dice finish falling even if the
-    // player starts lowering the phone before the last small bounces end.
-    if (reading.strength>2.4) restingSince=null;
+    // Only release the measured forces after a still, upright pause. A small
+    // forward tilt during the last bounce can continue that same reveal.
+    if (reading.strength>2.4 || !sensor.canReveal) restingSince=null;
     else if (reading.upright) restingSince??=now;
-    const settling=restingSince!==null && now-restingSince>180;
-    if (!settling && (reading.strength>1.35 || !reading.upright)) {
-      drive=reading;
-      lastForce=now;
-    }
+    else if (restingSince!==null && now-restingSince<180) restingSince=null;
+    const settling=restingSince!==null && now-restingSince>=180;
+    drive=settling ? null : reading;
+    lastForce=now;
     schedule();
   } else if (phase==='locked') {
     // Looking from another angle must never alter the outcome.
@@ -225,7 +246,7 @@ function stopMotion(reason) {
   subscribed=false;
   motionState=reason;
   pauseSensor();
-  if (reason==='enable' && phase!=='ready') {
+  if (phase!=='ready') {
     manual=true;
     target=phase==='locked'?1:0;
     schedule();
@@ -245,7 +266,15 @@ function watchSignal() {
   clearTimeout(signalTimer);
   if (!document.hidden && !dialog.open) signalTimer=setTimeout(checkSignal,3500);
 }
-motion.onclick=async ()=>{
+el('retry').onclick=()=>{
+  dialog.close();
+  enableMotion();
+};
+motion.onclick=()=>{
+  if (motionState==='denied') return openPanel(false);
+  enableMotion();
+};
+async function enableMotion() {
   if (motionState==='active') return stopMotion('enable');
   if (motion.disabled) return;
   audio.unlock();
@@ -254,6 +283,7 @@ motion.onclick=async ()=>{
   try {
     if (typeof DeviceMotionEvent.requestPermission==='function' &&
         await DeviceMotionEvent.requestPermission()!=='granted') return stopMotion('denied');
+    sensor.sign=0;
     sensor.reset();
     window.addEventListener('devicemotion',onMotion);
     subscribed=true;
@@ -261,11 +291,11 @@ motion.onclick=async ()=>{
   } catch (error) {
     stopMotion(error.name==='NotAllowedError' ? 'denied' : 'retry');
   }
-};
+}
 function pauseSensor() {
   sensor.reset();
-  drive=null;
-  uprightSince=null;
+  uprightSince=restingSince=null;
+  lastForce=0;
   protectedUntil=performance.now()+320;
 }
 function resumeMotion() {
@@ -276,7 +306,11 @@ function resumeMotion() {
     watchSignal();
   }
 }
-dialog.addEventListener('close',()=>{audio.stop();resumeMotion();});
+dialog.addEventListener('close',()=>{
+  audio.stop();
+  if (motionState!=='waiting') resumeMotion();
+  else if (subscribed) watchSignal();
+});
 document.addEventListener('visibilitychange',()=>{
   resumeMotion();
   if (document.hidden) {

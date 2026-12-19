@@ -63,10 +63,12 @@
           <path class="blocked" d="M18 7v6m0 3v.3"/>
         </svg>
       </button>
-      <label class="icon">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
-        <select id="language" aria-label="Language"></select>
-      </label>
+      <button id="settings" class="icon" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 2h4l.6 2.6 1.6.9 2.6-.7 2 3.5-1.9 1.9v3.6l1.9 1.9-2 3.5-2.6-.7-1.6.9L14 22h-4l-.6-2.6-1.6-.9-2.6.7-2-3.5 1.9-1.9v-3.6L3.2 8.3l2-3.5 2.6.7 1.6-.9Z"/>
+          <circle cx="12" cy="12" r="3.4"/>
+        </svg>
+      </button>
       <button id="help" class="icon" aria-label="Help" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.8v.2"/></svg>
       </button>
@@ -75,40 +77,32 @@
     <div class="stage">
       <button id="cup" aria-label="Roll"><canvas></canvas></button>
     </div>
-    <section>
-      <div class="feedback">
-        <output id="status" aria-live="polite"></output>
-        <button id="motion" type="button" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-18 12 12)"><rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M11 18h2M3 8q-2 4 0 8M21 8q2 4 0 8"/></g></svg>
-          <span aria-live="polite" aria-atomic="true"></span>
-        </button>
-      </div>
-      <div class="controls" dir="ltr">
-        <div class="stepper">
-          <button id="subtract" aria-label="Remove one die">−</button>
-          <span id="count">3</span>
-          <button id="add" aria-label="Add one die">+</button>
-        </div>
-        <button id="roll">
-          <svg viewBox="0 0 28 28" aria-hidden="true">
-            <g transform="rotate(-19 15 14)">
-              <rect x="7" y="5" width="17" height="17" rx="4"/>
-              <path stroke-width="3.2" d="M11.5 9.5h.01m4 4h.01m4 4h.01"/>
-            </g>
-            <path d="M3 10q-1 5 2 9m16 6 3-2"/>
-          </svg>
-          <span data-text="roll" dir="auto">Roll</span>
-        </button>
-      </div>
-    </section>
+    <div class="feedback">
+      <button id="motion" type="button"><span aria-live="polite" aria-atomic="true"></span></button>
+      <output id="status" aria-live="polite"></output>
+    </div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div id="options" hidden>
+      <div class="row">
+        <span data-text="dice" id="diceLabel"></span>
+        <div class="stepper" dir="ltr" role="group" aria-labelledby="diceLabel">
+          <button id="subtract" aria-label="Remove one die">−</button>
+          <span id="count" aria-live="polite">3</span>
+          <button id="add" aria-label="Add one die">+</button>
+        </div>
+      </div>
+      <label class="row"><span data-text="sound"></span><input id="audioEnabled" type="checkbox" role="switch"></label>
+      <label class="row"><span data-text="language"></span><select id="language" aria-label="Language"></select></label>
+    </div>
+    <div id="manual">
     <p data-text="instructions"></p>
     <p data-text="privacy"></p>
+    <button id="retry" type="button" data-text="retry" hidden></button>
     <button type="button" id="listen" data-text="listen">Test sound</button>
     <p data-text="soundHint"></p>
     <p id="soundError" role="status"></p>
@@ -129,6 +123,7 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       <a href="./THIRD_PARTY.txt" dir="ltr">cannon-es · MIT</a>
     </footer>
+    </div>
   </dialog>
 </body>
 </html>

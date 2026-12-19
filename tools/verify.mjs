@@ -156,7 +156,9 @@ test('only a click checks for updates and work in progress prevents a reload', a
 test('reserve extra space below the top inset and provide public names for every locale', () => {
   assert.match(read('index.html'), /viewport-fit=cover/);
   const css = read('style.css');
-  assert.match(css, /calc\(env\(safe-area-inset-top,\s*0px\) \+ var\(--top-gap\)\)/);
+  assert.ok(css.includes('--t:env(safe-area-inset-top,0px)'));
+  assert.ok(css.includes('calc(var(--t) + var(--top-gap))'));
+  for(const edge of ['left','right','bottom']) assert.ok(css.includes('--t:env(safe-area-inset-'+edge+',0px)'));
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
   const names = JSON.parse(read('tools/directory-names.json'));
   assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
@@ -174,7 +176,7 @@ test('linear forces follow the device, including landscape, reversed polarity an
   for (const sign of [-1,1]) for (const angle of [0,90,180,270]) {
     const s=new Sensor();
     const axes=(x,y,z)=>{
-      const a=angle*Math.PI/180;
+      const a=-angle*Math.PI/180;
       return {x:sign*(x*Math.cos(a)-y*Math.sin(a)),y:sign*(x*Math.sin(a)+y*Math.cos(a)),z:sign*z};
     };
     let now=1000;
@@ -199,6 +201,41 @@ test('linear forces follow the device, including landscape, reversed polarity an
     assert.equal(reading.shaking,false);
   }
   assert.ok(s.tilt>.9);
+});
+
+test('hardware axes survive browser rotation and sideways tilts never reveal dice',()=>{
+  const {orientation,baseRadius,baseDepth}=createRequire(import.meta.url)('../physics.js');
+  assert.ok(Math.abs((height+.055+baseDepth)/(2*baseRadius)-255/190)<.001);
+  for(const native of [0,90]) {
+    const s=new Sensor();
+    let time=100;
+    function feed(turn,x,y,z) {
+      const angle=(turn+native)%360;
+      const type=['portrait-primary','landscape-primary','portrait-secondary','landscape-secondary'][turn/90];
+      const frame=orientation(angle,type);
+      assert.equal(frame.turn,turn);
+      const g=native ? {x:y,y:-x,z} : {x,y,z};
+      let sample;
+      for(let i=0;i<45;i++) sample=s.sample({accelerationIncludingGravity:g},frame.portrait,time+=17);
+      return sample;
+    }
+    for(const turn of [90,270,180]){
+      assert.ok(feed(0,0,9.81,0).upright);
+      const side=feed(turn,turn===90?9.81:turn===270?-9.81:0,turn===180?-9.81:0,0);
+      assert.ok(side.sideways && !side.upright);
+      assert.ok(turn===180 ? side.gravity[1]>45 : turn===90 ? side.gravity[0]<-45 : side.gravity[0]>45);
+      feed(turn,0,0,9.81);
+      assert.equal(s.tilt,0);
+    }
+    feed(0,0,9.81,0);
+    feed(0,0,0,-9.81);
+    assert.equal(s.tilt,0);
+    feed(0,0,9.81,0);
+    feed(0,0,6.9,6.9);
+    assert.ok(s.tilt>.4 && s.tilt<.6);
+    feed(0,0,0,9.81);
+    assert.equal(s.tilt,1);
+  }
 });
 
 test('a measured shake produces collisions and settles without rolling the faces again',()=>{
@@ -263,7 +300,7 @@ test('both shoulders of the dome deflect an upward throw inward before the crown
     const b=cup.bodies[0];
     b.position.set(x,1,0);
     b.quaternion.set(0,0,0,1);
-    b.velocity.set(0,24,0);
+    b.velocity.set(0,29,0);
     for (let i=0;i<60;i++) {
       cup.step();
       if (cup.world.contacts.length) return {y:b.position.y,vx:b.velocity.x,vy:b.velocity.y};
@@ -288,7 +325,7 @@ test('only approaching contacts produce sound, once per pair, with the right mat
     for (const [i,b] of cup.bodies.entries()) {
       b.position.set(kind==='dice'?i*2-1:0,kind==='still'?.5:2,0);
       b.quaternion.set(0,0,0,1);
-      b.velocity.set(kind==='dice'?6-i*12:0,kind==='glass'?20:kind==='felt'?-15:0,0);
+      b.velocity.set(kind==='dice'?6-i*12:0,kind==='glass'?29:kind==='felt'?-15:0,0);
     }
     for(let i=0;i<30;i++) cup.step();
     assert.deepEqual(hits.map(hit=>hit[0]),kind==='still'?[]:[kind]);

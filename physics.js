@@ -4,7 +4,10 @@
 const Dice = (() => {
   const { Vec3, World, Body, Box, Plane, Quaternion } =
     typeof require === 'function' ? require('./cannon.js') : CANNON;
-  const radius = 2.62, height = 5.12, dt = 1/120;
+  const radius = 2.62, dt = 1/120;
+  // Overall side elevation, including the metal plinth and glass thickness.
+  const baseRadius=radius+.36, baseDepth=.5;
+  const height=2*baseRadius*(255/190)-baseDepth-.055;
   const axis = (x,y,z) => new Vec3(x,y,z);
   const up = axis(0,1,0);
   const normals = [up, axis(1,0,0), axis(0,0,1), axis(0,0,-1), axis(-1,0,0), axis(0,-1,0)];
@@ -134,11 +137,11 @@ const Dice = (() => {
       this.age=0;
     }
 
-    // Only a button roll supplies a synthetic throw. Motion mode uses measured forces.
+    // Only a tap roll supplies a synthetic throw. Motion mode uses measured forces.
     toss() {
       for (const b of this.bodies) {
         const jitter = n => n*(Math.random()*2-1);
-        b.velocity.set(jitter(9),18+jitter(4),jitter(9));
+        b.velocity.set(jitter(9),23+jitter(5),jitter(9));
         b.angularVelocity.set(jitter(24),jitter(24),jitter(24));
       }
     }
@@ -191,49 +194,68 @@ const Dice = (() => {
     }
   }
 
+  // DeviceMotion is fixed to the natural hardware axes. Only the page needs
+  // to counter the browser's changing screen angle, including on native tablets.
+  function orientation(angle,type) {
+    const a=(angle+360)%360;
+    const landscapeNative=type && (type.startsWith('landscape') === (a%180===0));
+    let portrait=0;
+    if (landscapeNative) {
+      portrait=type==='portrait-primary' ? a : type==='portrait-secondary' ? (a+180)%360 : 90;
+    }
+    return {portrait,turn:(a-portrait+360)%360};
+  }
+
   class Sensor {
-    constructor() { this.reset(); }
+    constructor() { this.sign=0; this.reset(); }
     reset() {
       this.g=null;
       this.last=0;
-      this.sign=0;
+      this.canReveal=false;
       this.burst=0;
       this.tilt=0;
     }
-    sample(event,angle,time) {
+    sample(event,portrait,time) {
       const valid = v => v && [v.x,v.y,v.z].every(Number.isFinite);
       if (!valid(event.accelerationIncludingGravity)) return;
-      const c = Math.cos(angle*Math.PI/180), s = Math.sin(angle*Math.PI/180);
-      const rotate = ({x,y,z}) => [x*c+y*s,y*c-x*s,z];
+      const c = Math.cos(portrait*Math.PI/180), s = Math.sin(portrait*Math.PI/180);
+      const rotate = ({x,y,z}) => [x*c-y*s,y*c+x*s,z];
       const raw = rotate(event.accelerationIncludingGravity);
       if (Math.hypot(...raw)<.1) return;
-      if (time-this.last>450 || angle!==this.angle) this.reset();
+      if (time-this.last>450) this.reset();
       const elapsed = clamp(time-this.last,5,80);
-      this.angle=angle;
       this.last=time;
       // Some browsers report the opposite accelerometer polarity. Calibrate at rest.
-      if (!this.sign) this.sign=Math.sign(Math.abs(raw[1])>Math.abs(raw[2])?raw[1]:raw[2]) || 1;
       const linear = valid(event.acceleration) ? rotate(event.acceleration) : null;
-      const gravity=raw.map((v,i)=>(v-(linear?.[i]||0))*this.sign);
+      const rest=raw.map((v,i)=>v-(linear?.[i]||0));
+      if (!this.sign && Math.max(Math.abs(rest[1]),Math.abs(rest[2]))>5) {
+        this.sign=Math.sign(Math.abs(rest[1])>Math.abs(rest[2]) ? rest[1] : rest[2]);
+      }
+      const sign=this.sign || 1;
+      const gravity=rest.map(v=>v*sign);
       if (!this.g) this.g=gravity;
       const k=1-Math.exp(-elapsed/120);
       this.g=this.g.map((v,i)=>v+(gravity[i]-v)*k);
-      const [x,y,z]=raw.map((v,i)=>clamp(linear ? linear[i]*this.sign : v*this.sign-this.g[i],-26,26));
+      const [x,y,z]=raw.map((v,i)=>clamp(linear ? linear[i]*sign : v*sign-this.g[i],-26,26));
       const strength=Math.hypot(x,y,z);
       const [gx,gy,gz]=this.g;
-      const tilt=Math.atan2(Math.max(0,gz),Math.hypot(gx,gy));
-      this.tilt=clamp((tilt-.19)/1.22,0,1);
       const upright=gy>6 && Math.abs(gz)<4.3 && Math.abs(gx)<5;
+      // A sideways or inverted approach must pass upright again before reveal.
+      const sideways=Math.abs(gx)>5.6 || gy < -2;
+      if (sideways || gz < -4) this.canReveal=false;
+      else if (upright && strength<2.4) this.canReveal=true;
+      const pitch=Math.atan2(Math.max(0,gz),Math.hypot(gx,gy));
+      this.tilt=this.canReveal ? clamp((pitch-.19)/1.22,0,1) : 0;
       // Reject single bumps and slow changes in orientation.
       this.burst=clamp(this.burst+(strength>4.3 ? elapsed : -elapsed*.7),0,140);
       const rate=event.rotationRate;
       const [rx,ry,rz]=rotate({x:rate?.beta||0,y:rate?.gamma||0,z:rate?.alpha||0});
       const spin=(a,r)=>clamp(a-r*.19,-145,145);
-      return {upright, shaking:this.burst>=58 && strength>3, strength,
+      return {upright, sideways, shaking:this.burst>=58 && strength>3, strength,
         gravity:[-gx*4.9-x*9,-gy*4.9-y*9,-gz*4.9-z*9],
         spin:[spin(-z*7+y*2,rx),spin(x*2,ry),spin(x*7-y*3,rz)]};
     }
   }
-  return {Cup,Sensor,radius,height,dt,normals,top,clamp};
+  return {Cup,Sensor,orientation,radius,height,baseRadius,baseDepth,dt,normals,top,clamp};
 })();
 if (typeof module!=='undefined') module.exports=Dice;

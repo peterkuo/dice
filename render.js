@@ -3,7 +3,7 @@
 // Orthographic cutaway. The floor and the bodies share one projection at every tilt.
 function makeRenderer(canvas) {
   const ctx=canvas.getContext('2d');
-  const {radius:r,height:h}=Dice;
+  const {radius:r,height:h,baseRadius,baseDepth}=Dice;
   const tau=2*Math.PI;
   const grain=document.createElement('canvas');
   grain.width=grain.height=192;
@@ -78,7 +78,7 @@ function makeRenderer(canvas) {
       ctx.ellipse(0,bottom-.022*c,rad,rad*s,0,0,Math.PI);
       line('#edc2839e',.022);
     }
-    tier(r+.36,.37,.13,trim);
+    tier(baseRadius,.37,baseDepth-.37,trim);
     tier(r+.32,.29,.09,brass);
     tier(r+.255,.1,.2,trim);
     tier(r+.285,.022,.092,brass);
@@ -230,7 +230,7 @@ function makeRenderer(canvas) {
     const angle=.265+tilt*(Math.PI/2-.265);
     const s=Math.sin(angle),c=Math.cos(angle);
     const wall=(h-r)*c;
-    const top=wall+r+.07, bottom=(r+.36)*s+.5*c;
+    const top=wall+r+.07, bottom=baseRadius*s+baseDepth*c;
     const size=Math.min(w/6.26,v/(top+bottom+.35));
     ctx.setTransform(size,0,0,size,w/2,(v+size*(top-bottom))/2);
     bowl(s,c,wall);
