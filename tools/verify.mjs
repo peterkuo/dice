@@ -1,3 +1,4 @@
+import { homeFiles } from './home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -383,4 +384,12 @@ test('audio feedback does not change identical throws or consume throw randomnes
   assert.deepEqual(quiet.scores(),audible.scores());
   assert.deepEqual(quiet.bodies.map(b=>b.position),audible.bodies.map(b=>b.position));
   assert.doesNotMatch(read('sound.js'),/Math\.random/);
+});
+
+test('all localized install files match the directory and are cached', () => {
+  const worker = read('sw.js');
+  for (const [file, contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file), contents, file);
+    assert.ok(worker.includes("'./" + file + "'"), file);
+  }
 });

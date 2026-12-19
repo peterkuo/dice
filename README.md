@@ -30,6 +30,8 @@ To keep this version, use **Ctrl+S**, **⌘S** or **? → Download offline HTML*
 
 ## Development
 
+The suggested Home Screen name follows the current interface language. Run `node tools/offline.mjs` after editing `tools/directory-names.json` or the base manifest. Keep `home-names.js`, all 18 manifests and the offline HTML together.
+
 Use Node.js 22.15+ or 24+ and Git. No installation is required for the site, offline build or standard tests. The browser build of cannon-es is bundled locally. After changes to runtime files, rebuild and keep offline.html alongside the source.
 
 ```sh
