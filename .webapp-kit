@@ -1,0 +1,30 @@
+{
+  "name": "webDice",
+  "year": 2026,
+  "baseline": {
+    ".gitattributes": "23302dd90b8bb74b44d365fafef8df20f809b61cb347023951ecf60a88a29651",
+    ".gitignore": "77b7151cf9d32ebd2722be2cf4ea982087619fe87dd849d557becb2e950ea4d4",
+    ".nojekyll": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "AGENTS.md": "190bfec391df47a13bed25c88429b56c68b231e151f7a330bf2f04dbcb834c62",
+    "app.js": "7a3bf983d854903eec2ab95d6ddbc87ab5018782f73b0dee5486e5a5eb697190",
+    "docs/HANDOFF.md": "93d64cc6b650816b1708b606b9223bad97a1673faf7ea8caf7d69ed2c34c5fd9",
+    "docs/RIGHTS.md": "09a77efdeb62ce1776bcad3ed5d318dc6062b0aafe9cb8d129d33ee2539f0086",
+    "download.js": "ae60ee93bd92a5dd7a72c00281a7d1e4d62f8b3cf6eac93b6eb97104d1539439",
+    "index.html": "9380ca756435a75159a6561d2f31df8ebdd50fd418258fe09c006d054032959d",
+    "LICENSE": "e73d073e797e72013a32ccd990bf617d0a238fd5f7c4b97777744f83b7acbc2d",
+    "locales.js": "e25c15fd8346df549b4c178902888f80e52334bc4f726b8c5836fcef4f863411",
+    "manifest.webmanifest": "6c0a81ebb816bdab0cb394a0937c7746815fe5eb077d52e6a61746ab4f7010f7",
+    "README.md": "7b4015d3dc7b98818b8c6a2648fc85e51d723f59eab4da205f02d132a69f9506",
+    "site.js": "1f271c0cdc5e4a70615c33e0636528490b5ae2e34d0e2bc0e0e1b311522d92cc",
+    "style.css": "6bdeeb5f077a0d8ac13dd15cdf4de2330e90c4daba59c670aef03b6a3012b358",
+    "sw.js": "fda1e02a850658b8ffdd8ff5a8002f6248193d2ebc663d91152eb5a8155788ab",
+    "tools/directory-names.json": "624ab3c16a18558207a307b565aca17b385e7c0b3e113a0e94c4567f8646c6c9",
+    "tools/icons.mjs": "960c020e76786eb55957233db22b528f3bc14ac87a7a4b2fded06df309feaaaa",
+    "tools/offline.mjs": "d0184d597af417711e6fa0f2c084437641a89c77f0c84393e2f637d1615b221c",
+    "tools/preview.mjs": "78c96a098f9b45e9dfe4e95e9b2a7913680a396938252f85b9739d0354adc4e6",
+    "tools/publish.mjs": "200ef5feff95961a3988918892e0df064449bbeea6daad06fc3a4c8a1bdf2422",
+    "tools/verify.mjs": "6747e19714af36a4cdd520c40b1c23653d747b0ce797987b09641ff6bbff0355",
+    "version.js": "446473e722f98b55c33294a870b76b4ed9219352a9824fb9dbbcbede90c6bbe7",
+    "docs/WEBAPP-RULES.md": "63e155498c68ef71fbee78a080bcd56307e5d27dc2f476d177bdf7478b143e01"
+  }
+}
