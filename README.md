@@ -4,6 +4,10 @@
 
 A 3D dice cup for iPhone, iPad, Android phones and tablets, and desktop browsers. Shake to roll one to six dice, then lower your screen to see the result.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webDice/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Roll
 
 - Open **Settings** (gear) to choose one to six dice, sound and language. The default is three dice.
@@ -14,7 +18,7 @@ A 3D dice cup for iPhone, iPad, Android phones and tablets, and desktop browsers
 - Stand the device on its bottom edge and hold it upright until the dice settle. Slowly lower it screen up to see the pips. The view changes while the faces stay fixed. Return upright to shake again. Tapping the cup is disabled during motion play.
 - Without motion, tap the cup (or focus it and press Enter or Space) to roll and see the top view automatically. No separate roll button or numerical readout is needed. Screen readers announce the individual faces.
 
-The indicator offers help if permission is denied and a retry if data stops for five seconds in the foreground. The plain HTTP network preview supports tap rolls. Use HTTPS for motion. Local file support varies by browser. See [motion permission](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent/requestPermission_static). Sensor readings stay on the device. Only your language, dice count and sound preference are saved locally. There is no account, tracking or remote dependency. Rolls are for casual play. Sensor calibration, collision forces and stabilization are approximations.
+The indicator offers help if permission is denied and a retry if data stops for five seconds in the foreground. The plain HTTP network preview supports tap rolls. Use HTTPS for motion. Local file support varies by browser. See [motion permission](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent/requestPermission_static). Sensor readings stay on the device. Only your language, dice count and sound preference are saved locally. No account or remote service is required to play. Rolls are for casual play. Sensor calibration, collision forces and stabilization are approximations.
 
 ## Sound
 
