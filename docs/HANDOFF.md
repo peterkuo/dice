@@ -1,6 +1,12 @@
 # webDice 接手紀錄
 
-已確認將固定機身方向、加高盅身及極簡介面版存檔並發布至 [peterkuo/webDice](https://github.com/peterkuo/webDice) 的 main，Pages 使用 main 根目錄，[正式站](https://peterkuo.github.io/webDice/)。本輪發布基準為 e7b0ad2（v002），本次目標 v003。既有使用者請從問號選「檢查更新並安裝」，感應啟用或已有結果時下次開啟才套用。發布狀態以遠端 main、該提交的 Pages 部署及線上版號核對。此次需求為產品專屬，不調整共用庫。
+[peterkuo/webDice](https://github.com/peterkuo/webDice) 的 main 已發布 v003（a91edda），Pages 使用 main 根目錄，[正式站](https://peterkuo.github.io/webDice/) 與 [webApps 目錄](https://peterkuo.github.io/webApps/) v009 已驗收。實測舊版 v002 經「？ → 檢查更新並安裝」升級後保留顆數、靜音與離線能力。已確認發布 webDice v004 並同步 webApps v010 的 18 語系目錄名稱。此次只更新名稱、測試與交接紀錄，未改動骰盅操作或共用規則。以兩站的 Pages 部署提交和線上版號確認發布狀態。
+
+## 目錄名稱
+
+- tools/directory-names.json 是公開目錄名稱的來源。原先 18 語系都沿用 webDice，現依語言填入功能名稱，包括繁簡中文「骰盅」、英文 Dice Cup 和日文「ダイスカップ」。產品名稱、網址、儲存庫與 App 內標題維持 webDice。
+- 新增測試阻止任一語系回到 webDice 預設值。使用 webapp-kit 的 updateListing 於隔離副本驗證，重複同步仍只有一列，其餘 20 個工具名稱不變。英文目錄 README 的網站連結顯示 Dice Cup，原始碼連結仍為 webDice。
+- 目錄副本 10 項測試通過。Edge 模擬 320×568、820×1180 網頁及 1180×820 離線單檔，18 語系均可用當地名稱、Dice Cup 和 webDice 搜尋到同一筆，阿拉伯文方向和版面檢查通過。實際發布由 webDice 的 node tools/publish.mjs 同步，請保留 webApps 乾淨的 main，不手改生成結果。
 
 ## 操作與設計
 
@@ -29,7 +35,7 @@
 
 ## 驗證與待辦
 
-- 指令見 [README](../README.md)。重建 offline.html 後 20 項 Node 測試通過，包含材質、衰減、音效不影響落點、圓頂兩側向內反彈、中央撞頂、方向與極性、疊骰保面、載入與手動更新模擬。Windows Edge 自動化通過 18 語系 × 14 組視窗、語言偏好、拒絕後重試、合成動作、連續兩局、俯視點數、觸控、按鈕位置、Ctrl+S、模擬 Meta+S、說明下載、網站斷網重載、獨立無網路 file:// 語言與擲骰。Edge 模擬手機、平板各 0°、90°、180°、270° 安全區與設定觸控，側放直接放平沒有俯視。另測側邊朝下、倒置碰頂、扶正並放平的連續輸入。預覽使用 4898，避免同版舊快取。
+- 指令見 [README](../README.md)。重建 offline.html 後 21 項 Node 測試通過，包含材質、衰減、音效不影響落點、圓頂兩側向內反彈、中央撞頂、方向與極性、疊骰保面、載入與手動更新模擬。Windows Edge 自動化通過 18 語系 × 14 組視窗、語言偏好、拒絕後重試、合成動作、連續兩局、俯視點數、觸控、按鈕位置、Ctrl+S、模擬 Meta+S、說明下載、網站斷網重載、獨立無網路 file:// 語言與擲骰。Edge 模擬手機、平板各 0°、90°、180°、270° 安全區與設定觸控，側放直接放平沒有俯視。另測側邊朝下、倒置碰頂、扶正並放平的連續輸入。預覽使用 4898，避免同版舊快取。
 - 已登記共用 webApps.html。發布後用共用清單的 --refresh 核對 Local 與 Pages 版號和內容。區網 HTTP 入口只支援點擊，手機搖動請從正式 HTTPS 入口開始。公開 [webApps](https://peterkuo.github.io/webApps/) 清單由發布工具在 Pages 部署驗證後同步。重試前核對 git rev-parse HEAD、git ls-remote origin refs/heads/main、線上 version.js、首頁及公開清單唯一列。
 - 待 HTTPS 實機測 iPhone、iPad Safari、Android 手機與平板 Chrome，含裝置音量、靜音鍵、切換 App 復原、主畫面、權限、重力方向、輕搖靈敏度、旋轉鎖定、放倒過程、防誤觸、工具列伸縮、頂端清晰度、效能、離線冷開及手動升版。Mac 快捷鍵、各語系母語校對待測。
 - 發布工具為 node tools/publish.mjs，v001 已推送並啟用 HTTPS Pages。首次同步目錄時，範本的工具路徑多往上一層。本專案已改由 tools/publish.mjs 往上兩層尋找相鄰的 webapp-kit，請保留這項修正。共用範本未改動。英文 README、canonical、19 個語言入口與 sitemap.xml 已備妥。未設定 GoatCounter 或 Google 驗證，未確認索引。商標初查見 RIGHTS.md。

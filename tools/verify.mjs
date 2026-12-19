@@ -153,16 +153,26 @@ test('only a click checks for updates and work in progress prevents a reload', a
   }
 });
 
-test('reserve extra space below the top inset and provide public names for every locale', () => {
+test('reserve extra space below the top inset', () => {
   assert.match(read('index.html'), /viewport-fit=cover/);
   const css = read('style.css');
   assert.ok(css.includes('--t:env(safe-area-inset-top,0px)'));
   assert.ok(css.includes('calc(var(--t) + var(--top-gap))'));
   for(const edge of ['left','right','bottom']) assert.ok(css.includes('--t:env(safe-area-inset-'+edge+',0px)'));
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
+});
+
+test('every public directory locale names the dice cup instead of the project ID', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
   assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  for (const label of Object.values(names)) assert.ok(typeof label === 'string' && label.trim());
+  for (const [lang, label] of Object.entries(names)) {
+    assert.ok(typeof label === 'string' && label.trim(), lang);
+    assert.doesNotMatch(label.trim(), /^webDice$/i, lang);
+  }
+  assert.equal(names.en, 'Dice Cup');
+  assert.equal(names['zh-TW'], '骰盅');
+  assert.equal(names['zh-CN'], '骰盅');
+  assert.equal(names.ja, 'ダイスカップ');
 });
 
 const {Cup, Sensor, top, normals, radius, height}=createRequire(import.meta.url)('../physics.js');
