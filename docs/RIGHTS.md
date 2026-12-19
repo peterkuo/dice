@@ -7,9 +7,10 @@
 | 本機 webapp-kit、專案程式、說明、翻譯 | TaiOne，MIT | 延用範本與既有聲明。商用、修改及再散布時保留 LICENSE 和著作權聲明。 |
 | 透明圓頂、金屬底座、骰子、紋理、控制圖示、主畫面圖示 | 專案自製，MIT | Canvas、內嵌 SVG、tools/icons.mjs 繪製。使用系統字型，不附字型檔。 |
 | [cannon-es 0.20.0](https://github.com/pmndrs/cannon-es/tree/v0.20.0)，[原始 MIT 授權](https://github.com/pmndrs/cannon-es/blob/v0.20.0/LICENSE) | 2015 cannon.js Authors，MIT | npm 同版 dist/cannon-es.js 改成單檔閉包，只匯出需要的六項，附 Node 測試入口。保留授權於 cannon.js、THIRD_PARTY.txt 及離線檔。可商用、修改、再散布，須保留原文。 |
+| 骰子、透明罩與絨面音效 | 專案自製，MIT | sound.js 用 Web Audio 在本機合成短脈衝與共振。未取用錄音、音源庫或第三方音效。試聽錄音僅供本機驗收，不打包。 |
 | playwright-core 1.56.1、Microsoft Edge | 僅本機開發驗收，依各自條款 | 不隨網站、Git 或離線檔散布。 |
 
-動作資料僅即時在裝置處理，無後端、統計或遠端素材。僅保存語言和顆數。瀏覽器快取使用同源資源。若新增統計或公開服務，另查條款、告知需求及實際傳輸。
+動作資料僅即時在裝置處理，無後端、統計或遠端素材。僅保存語言、顆數與音效開關。瀏覽器快取使用同源資源。若新增統計或公開服務，另查條款、告知需求及實際傳輸。
 
 公開名稱初查找到 [SourceForge 的 WebDice](https://sourceforge.net/projects/webdice/)，為另一個 Java 骰子專案，無使用其程式、標誌或素材。名稱沿用使用者指定的 webDice。發布前以名稱及商標關鍵字查詢，未確認專屬權利狀態。同名有搜尋混淆可能，網站標題與 GitHub About 以「3D dice cup」區別用途，不宣稱與其他專案相關。此為初查，非完整商標檢索。
 

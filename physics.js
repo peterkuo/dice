@@ -79,7 +79,7 @@ const Dice = (() => {
   }
 
   class Cup {
-    constructor(n) {
+    constructor(n,onImpact) {
       const world = this.world = new World({gravity:axis(0,-48,0)});
       world.defaultContactMaterial.friction = .27;
       world.defaultContactMaterial.restitution = .29;
@@ -88,8 +88,9 @@ const Dice = (() => {
         const plane = new Body({mass:0,shape:new Plane(),position});
         plane.quaternion.setFromVectors(normals[2],normal);
         world.addBody(plane);
+        return plane;
       }
-      wall(axis(0,0,0),up);
+      const floor=wall(axis(0,0,0),up);
       // Tangent planes approximate the round glass dome. Group them into
       // one static body to avoid testing the stationary planes against each other.
       const hood=new Body({mass:0,position:axis(0,height-radius,0)});
@@ -112,6 +113,23 @@ const Dice = (() => {
         world.addBody(b);
         return b;
       });
+      // Sample the closing speed before the solver changes it. A single
+      // collision may involve several corners, or two faces of the dome.
+      this.onImpact=onImpact;
+      if (onImpact) {
+        this.hits=new Map();
+        this.lastHit=new Map();
+        for (const b of this.bodies) b.addEventListener('collide',({body,contact})=>{
+          if (body.mass && b.index>body.index) return;
+          const speed=contact.getImpactVelocityAlongNormal();
+          if (speed<1) return;
+          const key=b.index*world.bodies.length+body.index;
+          if (world.stepnumber-this.lastHit.get(key)<4 || this.hits.get(key)?.speed>=speed) return;
+          const kind=body===floor ? 'felt' : body===hood ? 'glass' : 'dice';
+          const x=body.mass ? (b.position.x+body.position.x)/2 : b.position.x;
+          this.hits.set(key,{kind,speed,x});
+        });
+      }
       this.quiet=0;
       this.age=0;
     }
@@ -141,6 +159,13 @@ const Dice = (() => {
         g.set(0,-48,0);
       }
       this.world.step(dt);
+      if (this.hits?.size) {
+        for (const [key,{kind,speed,x}] of this.hits) {
+          this.lastHit.set(key,this.world.stepnumber-1);
+          this.onImpact(kind,speed,x);
+        }
+        this.hits.clear();
+      }
       let slow = !drive;
       for (const b of this.bodies) {
         const speed=b.velocity.length(), spin=b.angularVelocity.length();

@@ -37,6 +37,7 @@
   <script defer src="./cannon.js"></script>
   <script defer src="./physics.js"></script>
   <script defer src="./render.js"></script>
+  <script defer src="./sound.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -54,6 +55,14 @@
         </g>
       </svg>
       <strong>webDice</strong><small id="version"></small>
+      <button class="icon" id="sound" aria-label="Sound" aria-pressed="true" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="waves" d="M15.5 8.6a5 5 0 0 1 0 6.8M18.5 5.6a9 9 0 0 1 0 12.8"/>
+          <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+          <path class="blocked" d="M18 7v6m0 3v.3"/>
+        </svg>
+      </button>
       <label class="icon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
         <select id="language" aria-label="Language"></select>
@@ -61,6 +70,7 @@
       <button id="help" class="icon" aria-label="Help" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.8v.2"/></svg>
       </button>
+      <span id="soundNotice" dir="auto" role="status"></span>
     </header>
     <div class="stage">
       <button id="cup" aria-label="Roll"><canvas></canvas></button>
@@ -99,6 +109,9 @@
     </form>
     <p data-text="instructions"></p>
     <p data-text="privacy"></p>
+    <button type="button" id="listen" data-text="listen">Test sound</button>
+    <p data-text="soundHint"></p>
+    <p id="soundError" role="status"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <span id="updateStatus" role="status"></span>

@@ -27,7 +27,14 @@ main {
   -webkit-tap-highlight-color:transparent;
 }
 header,form,.controls,.stepper,button:not([hidden]),.icon,.feedback {display:flex;align-items:center;justify-content:center}
-header {justify-content:flex-start;margin:0 -8px 0 0}
+header {justify-content:flex-start;margin:0 -8px 0 0;position:relative}
+#sound .mute,#sound .blocked,#sound[aria-pressed="false"] .waves,#sound.fault .waves {display:none}
+#sound[aria-pressed="false"] .mute,#sound.fault .blocked {display:inline}
+#sound.fault,#soundError {color:#ffc282}
+#soundNotice:not(:empty) {position:absolute;top:100%;right:8px;z-index:1;max-width:min(100%,26rem);
+  border-radius:12px;padding:8px 12px;background:#071c18;color:#f6ebd8;font-size:.9rem;
+  pointer-events:none;box-shadow:0 3px 14px #0004;overflow-wrap:anywhere}
+#listen {color:var(--gold);text-decoration:underline;text-underline-offset:4px}
 strong {font:normal clamp(23px,3vw,30px)/1 Georgia,serif;letter-spacing:-.04em}
 header small {margin:5px auto 0 9px;color:#a8bcb2;font:12px/1 system-ui;font-variant-numeric:tabular-nums}
 svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}

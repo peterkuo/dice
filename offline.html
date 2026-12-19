@@ -38,7 +38,14 @@ main {
   -webkit-tap-highlight-color:transparent;
 }
 header,form,.controls,.stepper,button:not([hidden]),.icon,.feedback {display:flex;align-items:center;justify-content:center}
-header {justify-content:flex-start;margin:0 -8px 0 0}
+header {justify-content:flex-start;margin:0 -8px 0 0;position:relative}
+#sound .mute,#sound .blocked,#sound[aria-pressed="false"] .waves,#sound.fault .waves {display:none}
+#sound[aria-pressed="false"] .mute,#sound.fault .blocked {display:inline}
+#sound.fault,#soundError {color:#ffc282}
+#soundNotice:not(:empty) {position:absolute;top:100%;right:8px;z-index:1;max-width:min(100%,26rem);
+  border-radius:12px;padding:8px 12px;background:#071c18;color:#f6ebd8;font-size:.9rem;
+  pointer-events:none;box-shadow:0 3px 14px #0004;overflow-wrap:anywhere}
+#listen {color:var(--gold);text-decoration:underline;text-underline-offset:4px}
 strong {font:normal clamp(23px,3vw,30px)/1 Georgia,serif;letter-spacing:-.04em}
 header small {margin:5px auto 0 9px;color:#a8bcb2;font:12px/1 system-ui;font-variant-numeric:tabular-nums}
 svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -136,6 +143,14 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
         </g>
       </svg>
       <strong>webDice</strong><small id="version"></small>
+      <button class="icon" id="sound" aria-label="Sound" aria-pressed="true" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="waves" d="M15.5 8.6a5 5 0 0 1 0 6.8M18.5 5.6a9 9 0 0 1 0 12.8"/>
+          <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+          <path class="blocked" d="M18 7v6m0 3v.3"/>
+        </svg>
+      </button>
       <label class="icon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
         <select id="language" aria-label="Language"></select>
@@ -143,6 +158,7 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
       <button id="help" class="icon" aria-label="Help" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 2.8v.2"/></svg>
       </button>
+      <span id="soundNotice" dir="auto" role="status"></span>
     </header>
     <div class="stage">
       <button id="cup" aria-label="Roll"><canvas></canvas></button>
@@ -181,6 +197,9 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
     </form>
     <p data-text="instructions"></p>
     <p data-text="privacy"></p>
+    <button type="button" id="listen" data-text="listen">Test sound</button>
+    <p data-text="soundHint"></p>
+    <p id="soundError" role="status"></p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -273,7 +292,11 @@ const messages = {
     "unsupported": "Motion not supported",
     "active": "Motion on",
     "disable": "Turn off motion",
-    "denied": "Permission denied · Retry"
+    "denied": "Permission denied · Retry",
+    "sound": "Sound",
+    "listen": "Test sound",
+    "soundHint": "Silent mode, locking the screen or switching apps may interrupt sound.",
+    "soundBlocked": "Sound unavailable. Check volume or tap Roll to retry."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -310,7 +333,11 @@ const messages = {
     "unsupported": "瀏覽器不支援搖動感應",
     "active": "感應已啟用",
     "disable": "關閉搖動感應",
-    "denied": "未授權，點此重試"
+    "denied": "未授權，點此重試",
+    "sound": "音效",
+    "listen": "試聽音效",
+    "soundHint": "靜音、鎖定螢幕或切換 App 可能讓音效中斷。",
+    "soundBlocked": "音效無法播放。請檢查音量，或按「搖骰子」重試。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -347,7 +374,11 @@ const messages = {
     "unsupported": "浏览器不支持摇动感应",
     "active": "感应已开启",
     "disable": "关闭摇动感应",
-    "denied": "未授权，点此重试"
+    "denied": "未授权，点此重试",
+    "sound": "音效",
+    "listen": "试听音效",
+    "soundHint": "静音、锁屏或切换应用可能导致声音中断。",
+    "soundBlocked": "无法播放音效。请检查音量，或按“摇骰子”重试。"
   },
   "ja": {
     "name": "日本語",
@@ -384,7 +415,11 @@ const messages = {
     "unsupported": "モーション非対応",
     "active": "モーション有効",
     "disable": "モーションを無効にする",
-    "denied": "許可なし・再試行"
+    "denied": "許可なし・再試行",
+    "sound": "効果音",
+    "listen": "音を試す",
+    "soundHint": "消音、画面ロック、アプリの切り替えで音が止まることがあります。",
+    "soundBlocked": "音が出ません。音量を確認するか、「振る」で再試行してください。"
   },
   "ko": {
     "name": "한국어",
@@ -421,7 +456,11 @@ const messages = {
     "unsupported": "동작 감지 미지원",
     "active": "동작 감지 켜짐",
     "disable": "동작 감지 끄기",
-    "denied": "권한 없음 · 다시 시도"
+    "denied": "권한 없음 · 다시 시도",
+    "sound": "효과음",
+    "listen": "소리 테스트",
+    "soundHint": "무음 모드, 화면 잠금, 앱 전환 시 소리가 끊길 수 있습니다.",
+    "soundBlocked": "소리를 재생할 수 없습니다. 음량을 확인하거나 굴리기를 눌러 다시 시도하세요."
   },
   "es": {
     "name": "Español",
@@ -458,7 +497,11 @@ const messages = {
     "unsupported": "Movimiento no compatible",
     "active": "Movimiento activo",
     "disable": "Desactivar movimiento",
-    "denied": "Sin permiso · Reintentar"
+    "denied": "Sin permiso · Reintentar",
+    "sound": "Sonido",
+    "listen": "Probar sonido",
+    "soundHint": "El modo silencio, el bloqueo de pantalla o cambiar de app pueden interrumpir el sonido.",
+    "soundBlocked": "No hay sonido. Comprueba el volumen o toca Lanzar para reintentar."
   },
   "pt": {
     "name": "Português",
@@ -495,7 +538,11 @@ const messages = {
     "unsupported": "Movimento não suportado",
     "active": "Movimento ativo",
     "disable": "Desativar movimento",
-    "denied": "Sem permissão · Tentar de novo"
+    "denied": "Sem permissão · Tentar de novo",
+    "sound": "Som",
+    "listen": "Testar som",
+    "soundHint": "O modo silencioso, o bloqueio da tela ou a troca de app podem interromper o som.",
+    "soundBlocked": "Som indisponível. Confira o volume ou toque em Lançar para tentar de novo."
   },
   "fr": {
     "name": "Français",
@@ -532,7 +579,11 @@ const messages = {
     "unsupported": "Mouvement non pris en charge",
     "active": "Mouvement activé",
     "disable": "Désactiver le mouvement",
-    "denied": "Accès refusé · Réessayer"
+    "denied": "Accès refusé · Réessayer",
+    "sound": "Son",
+    "listen": "Tester le son",
+    "soundHint": "Le mode silencieux, le verrouillage de l’écran ou le changement d’appli peuvent couper le son.",
+    "soundBlocked": "Son indisponible. Vérifiez le volume ou touchez Lancer pour réessayer."
   },
   "de": {
     "name": "Deutsch",
@@ -569,7 +620,11 @@ const messages = {
     "unsupported": "Bewegung nicht unterstützt",
     "active": "Bewegung aktiv",
     "disable": "Bewegung deaktivieren",
-    "denied": "Keine Freigabe · Erneut versuchen"
+    "denied": "Keine Freigabe · Erneut versuchen",
+    "sound": "Ton",
+    "listen": "Ton testen",
+    "soundHint": "Stummschaltung, Bildschirmsperre oder App-Wechsel können den Ton unterbrechen.",
+    "soundBlocked": "Ton nicht verfügbar. Lautstärke prüfen oder zum Wiederholen auf Würfeln tippen."
   },
   "it": {
     "name": "Italiano",
@@ -606,7 +661,11 @@ const messages = {
     "unsupported": "Movimento non supportato",
     "active": "Movimento attivo",
     "disable": "Disattiva movimento",
-    "denied": "Accesso negato · Riprova"
+    "denied": "Accesso negato · Riprova",
+    "sound": "Suono",
+    "listen": "Prova audio",
+    "soundHint": "Il silenzioso, il blocco dello schermo o il cambio di app possono interrompere il suono.",
+    "soundBlocked": "Audio non disponibile. Controlla il volume o tocca Lancia per riprovare."
   },
   "ru": {
     "name": "Русский",
@@ -643,7 +702,11 @@ const messages = {
     "unsupported": "Движение не поддерживается",
     "active": "Датчик включён",
     "disable": "Отключить датчик",
-    "denied": "Нет доступа · Повторить"
+    "denied": "Нет доступа · Повторить",
+    "sound": "Звук",
+    "listen": "Проверить звук",
+    "soundHint": "Беззвучный режим, блокировка экрана или смена приложения могут прервать звук.",
+    "soundBlocked": "Звук недоступен. Проверьте громкость или нажмите «Бросить» для повтора."
   },
   "tr": {
     "name": "Türkçe",
@@ -680,7 +743,11 @@ const messages = {
     "unsupported": "Hareket desteklenmiyor",
     "active": "Hareket etkin",
     "disable": "Hareketi kapat",
-    "denied": "İzin yok · Tekrar dene"
+    "denied": "İzin yok · Tekrar dene",
+    "sound": "Ses",
+    "listen": "Sesi dene",
+    "soundHint": "Sessiz mod, ekran kilidi veya uygulama değiştirme sesi kesebilir.",
+    "soundBlocked": "Ses kullanılamıyor. Ses düzeyini kontrol edin veya tekrar denemek için Zar at’a dokunun."
   },
   "ar": {
     "name": "العربية",
@@ -717,7 +784,11 @@ const messages = {
     "unsupported": "استشعار الحركة غير مدعوم",
     "active": "استشعار الحركة مفعّل",
     "disable": "إيقاف استشعار الحركة",
-    "denied": "لا إذن · أعد المحاولة"
+    "denied": "لا إذن · أعد المحاولة",
+    "sound": "الصوت",
+    "listen": "اختبار الصوت",
+    "soundHint": "قد ينقطع الصوت عند تفعيل الوضع الصامت أو قفل الشاشة أو تبديل التطبيقات.",
+    "soundBlocked": "الصوت غير متاح. تحقّق من مستوى الصوت أو اضغط على زر الرمي للمحاولة مجددًا."
   },
   "hi": {
     "name": "हिन्दी",
@@ -754,7 +825,11 @@ const messages = {
     "unsupported": "गति सेंसर समर्थित नहीं है",
     "active": "गति सेंसर चालू है",
     "disable": "गति सेंसर बंद करें",
-    "denied": "अनुमति नहीं · फिर कोशिश करें"
+    "denied": "अनुमति नहीं · फिर कोशिश करें",
+    "sound": "ध्वनि",
+    "listen": "आवाज़ जाँचें",
+    "soundHint": "साइलेंट मोड, स्क्रीन लॉक या ऐप बदलने से आवाज़ रुक सकती है।",
+    "soundBlocked": "आवाज़ नहीं आ रही। वॉल्यूम जाँचें या दोबारा कोशिश करने के लिए फेंकें दबाएँ।"
   },
   "bn": {
     "name": "বাংলা",
@@ -791,7 +866,11 @@ const messages = {
     "unsupported": "গতি সেন্সর সমর্থিত নয়",
     "active": "গতি সেন্সর চালু",
     "disable": "গতি সেন্সর বন্ধ করুন",
-    "denied": "অনুমতি নেই · আবার চেষ্টা করুন"
+    "denied": "অনুমতি নেই · আবার চেষ্টা করুন",
+    "sound": "শব্দ",
+    "listen": "শব্দ পরীক্ষা করুন",
+    "soundHint": "সাইলেন্ট মোড, স্ক্রিন লক বা অ্যাপ বদলালে শব্দ থেমে যেতে পারে।",
+    "soundBlocked": "শব্দ চালানো যাচ্ছে না। ভলিউম দেখুন বা আবার চেষ্টা করতে চালুন চাপুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -828,7 +907,11 @@ const messages = {
     "unsupported": "Gerakan tidak didukung",
     "active": "Gerakan aktif",
     "disable": "Matikan gerakan",
-    "denied": "Izin ditolak · Coba lagi"
+    "denied": "Izin ditolak · Coba lagi",
+    "sound": "Suara",
+    "listen": "Uji suara",
+    "soundHint": "Mode senyap, mengunci layar, atau berpindah aplikasi dapat menghentikan suara.",
+    "soundBlocked": "Suara tidak tersedia. Periksa volume atau ketuk Lempar untuk mencoba lagi."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -865,7 +948,11 @@ const messages = {
     "unsupported": "Không hỗ trợ cảm biến",
     "active": "Đã bật cảm biến",
     "disable": "Tắt cảm biến",
-    "denied": "Chưa cấp quyền · Thử lại"
+    "denied": "Chưa cấp quyền · Thử lại",
+    "sound": "Âm thanh",
+    "listen": "Thử âm thanh",
+    "soundHint": "Chế độ im lặng, khóa màn hình hoặc chuyển ứng dụng có thể làm gián đoạn âm thanh.",
+    "soundBlocked": "Không phát được âm thanh. Kiểm tra âm lượng hoặc nhấn Lắc để thử lại."
   },
   "th": {
     "name": "ไทย",
@@ -902,7 +989,11 @@ const messages = {
     "unsupported": "ไม่รองรับเซ็นเซอร์การเคลื่อนไหว",
     "active": "เปิดเซ็นเซอร์แล้ว",
     "disable": "ปิดเซ็นเซอร์",
-    "denied": "ไม่ได้รับอนุญาต · ลองอีกครั้ง"
+    "denied": "ไม่ได้รับอนุญาต · ลองอีกครั้ง",
+    "sound": "เสียง",
+    "listen": "ทดสอบเสียง",
+    "soundHint": "โหมดเงียบ การล็อกหน้าจอ หรือการสลับแอปอาจทำให้เสียงหยุด",
+    "soundBlocked": "เล่นเสียงไม่ได้ ตรวจสอบระดับเสียงหรือแตะทอยเพื่อลองอีกครั้ง"
   }
 };
 
@@ -14058,7 +14149,7 @@ const Dice = (() => {
   }
 
   class Cup {
-    constructor(n) {
+    constructor(n,onImpact) {
       const world = this.world = new World({gravity:axis(0,-48,0)});
       world.defaultContactMaterial.friction = .27;
       world.defaultContactMaterial.restitution = .29;
@@ -14067,8 +14158,9 @@ const Dice = (() => {
         const plane = new Body({mass:0,shape:new Plane(),position});
         plane.quaternion.setFromVectors(normals[2],normal);
         world.addBody(plane);
+        return plane;
       }
-      wall(axis(0,0,0),up);
+      const floor=wall(axis(0,0,0),up);
       // Tangent planes approximate the round glass dome. Group them into
       // one static body to avoid testing the stationary planes against each other.
       const hood=new Body({mass:0,position:axis(0,height-radius,0)});
@@ -14091,6 +14183,23 @@ const Dice = (() => {
         world.addBody(b);
         return b;
       });
+      // Sample the closing speed before the solver changes it. A single
+      // collision may involve several corners, or two faces of the dome.
+      this.onImpact=onImpact;
+      if (onImpact) {
+        this.hits=new Map();
+        this.lastHit=new Map();
+        for (const b of this.bodies) b.addEventListener('collide',({body,contact})=>{
+          if (body.mass && b.index>body.index) return;
+          const speed=contact.getImpactVelocityAlongNormal();
+          if (speed<1) return;
+          const key=b.index*world.bodies.length+body.index;
+          if (world.stepnumber-this.lastHit.get(key)<4 || this.hits.get(key)?.speed>=speed) return;
+          const kind=body===floor ? 'felt' : body===hood ? 'glass' : 'dice';
+          const x=body.mass ? (b.position.x+body.position.x)/2 : b.position.x;
+          this.hits.set(key,{kind,speed,x});
+        });
+      }
       this.quiet=0;
       this.age=0;
     }
@@ -14120,6 +14229,13 @@ const Dice = (() => {
         g.set(0,-48,0);
       }
       this.world.step(dt);
+      if (this.hits?.size) {
+        for (const [key,{kind,speed,x}] of this.hits) {
+          this.lastHit.set(key,this.world.stepnumber-1);
+          this.onImpact(kind,speed,x);
+        }
+        this.hits.clear();
+      }
       let slow = !drive;
       for (const b of this.bodies) {
         const speed=b.velocity.length(), spin=b.angularVelocity.length();
@@ -14459,6 +14575,151 @@ function makeRenderer(canvas) {
 <script>
 'use strict';
 
+// Inharmonic modes: frequency in Hz, amplitude and decay time in milliseconds.
+// The initial short noise burst is the contact. The modes describe the material.
+const DiceAudio = (() => {
+  const voices = {
+    dice: {noise:2.15, decay:3.2, modes:[
+      [635,.61,3.7], [912,.43,4.1], [1351,.53,3.2], [1807,.56,4.4],
+      [2173,.42,3.4], [2850,.37,3.1], [3820,.32,2.7], [5310,.18,2]
+    ]},
+    glass: {noise:1.55, decay:2.9, modes:[
+      [376,.33,7.4], [645,.38,8.7], [854,.34,7.6], [1448,.33,6.3],
+      [1970,.29,8], [2654,.26,6.1], [3190,.29,5], [4767,.19,4.2]
+    ]},
+    felt: {noise:2.1, decay:6, modes:[
+      [158,.66,8.6], [251,.58,6.6], [377,.49,6], [610,.32,4.5], [951,.19,3.3]
+    ]}
+  };
+
+  function synth(kind,rate) {
+    const {noise,decay,modes}=voices[kind];
+    const length=Math.ceil(rate*.1);
+    const data=new Float32Array(length);
+    // Keep sound generation independent of the random impulses in Cup.toss().
+    let seed=119, low=0, peak=0, room=0;
+    for (let i=0;i<length;i++) {
+      const ms=i*1000/rate;
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      const white=seed/2147483648-1;
+      low+=(white-low)*(kind==='felt' ? .12 : .52);
+      room+=(white-room)*.19;
+      let value=noise*low*Math.exp(-ms/decay);
+      for (const [hz,amp,life] of modes) {
+        value+=amp*Math.sin(2*Math.PI*hz*ms/1000)*Math.exp(-ms/life);
+      }
+      const tail=(kind==='felt' ? .31 : .53)*room*(1-Math.exp(-ms/4))*Math.exp(-ms/16);
+      data[i]=(Math.tanh(value*.83)+tail)*Math.min(1,ms/.28,(length-i)/64);
+      peak=Math.max(peak,Math.abs(data[i]));
+    }
+    // Two short reflections from the enclosure soften the dry attack.
+    for (let i=length-1;i>=0;i--) {
+      const first=data[i-Math.round(rate*.0037)] || 0;
+      const second=data[i-Math.round(rate*.0083)] || 0;
+      data[i]=(data[i]+.24*first-.12*second)/peak;
+    }
+    return data;
+  }
+
+  function volume(kind,speed) {
+    const level=Math.min(1,Math.max(0,(speed-.85)/18));
+    return Math.pow(level,.7)*(kind==='felt' ? .29 : .42);
+  }
+
+  class Player {
+    constructor(report) {
+      this.report=report;
+      this.sources=new Set();
+      this.enabled=true;
+      this.blocked=false;
+      this.serial=0;
+    }
+
+    status(blocked) {
+      if (blocked===this.blocked) return;
+      this.blocked=blocked;
+      this.report();
+    }
+
+    // Call directly from a tap, including the tap requesting motion permission.
+    async unlock(test=false) {
+      if (!this.enabled && !test) return false;
+      try {
+        if (!this.ctx || this.ctx.state==='closed') {
+          const Audio=window.AudioContext || window.webkitAudioContext;
+          const ctx=this.ctx=new Audio({latencyHint:'interactive'});
+          this.buffers={};
+          ctx.onstatechange=()=>{
+            if (ctx===this.ctx && !document.hidden) this.status(ctx.state!=='running');
+          };
+        }
+        const ctx=this.ctx;
+        if (ctx.state!=='running') {
+          // A blocked resume can stay pending without rejecting.
+          clearTimeout(this.timer);
+          this.timer=setTimeout(()=>this.status(ctx.state!=='running'),1000);
+          await ctx.resume();
+          clearTimeout(this.timer);
+        }
+        this.status(ctx.state!=='running');
+        return !this.blocked;
+      } catch {
+        this.status(true);
+        return false;
+      }
+    }
+
+    stop() {
+      this.serial++;
+      clearTimeout(this.timer);
+      for (const source of this.sources) source.stop();
+      this.sources.clear();
+    }
+
+    hit(kind,speed,x=0,delay=0,test=false) {
+      const ctx=this.ctx;
+      if ((!test && !this.enabled) || document.hidden || !ctx || ctx.state!=='running') return;
+      const level=volume(kind,speed);
+      if (!level || this.sources.size>=10) return;
+      try {
+        if (!this.buffers[kind]) {
+          const data=synth(kind,ctx.sampleRate);
+          const buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);
+          buffer.getChannelData(0).set(data);
+          this.buffers[kind]=buffer;
+        }
+        const source=ctx.createBufferSource();
+        source.buffer=this.buffers[kind];
+        source.playbackRate.value=.94+((++this.serial*7)%13)/100;
+        const gain=ctx.createGain();
+        gain.gain.value=level/Math.sqrt(1+.4*this.sources.size);
+        source.connect(gain);
+        if (ctx.createStereoPanner) {
+          const pan=ctx.createStereoPanner();
+          pan.pan.value=Math.max(-.45,Math.min(.45,x*.18));
+          gain.connect(pan).connect(ctx.destination);
+        } else gain.connect(ctx.destination);
+        source.onended=()=>this.sources.delete(source);
+        source.start(ctx.currentTime+delay);
+        this.sources.add(source);
+      } catch { this.status(true); }
+    }
+
+    async preview() {
+      const token=++this.serial;
+      if (!await this.unlock(true) || token!==this.serial || document.hidden) return;
+      this.hit('dice',15,-1,0,true);
+      this.hit('glass',13,1,.22,true);
+      this.hit('felt',16,0,.47,true);
+    }
+  }
+  return {Player,synth,volume};
+})();
+if (typeof module!=='undefined') module.exports=DiceAudio;
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
 const storageKey = 'webDice.language';
 const language = el('language');
@@ -14476,6 +14737,7 @@ function translate() {
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   labels=t;
+  showSound();
   refresh();
   language.value = choice || 'auto';
   for (const id of ['language','help','close','add','subtract']) el(id).setAttribute('aria-label',t[id]);
@@ -14511,7 +14773,36 @@ let signalTimer, subscribed=false;
 let total=3;
 try { total=Number(localStorage.getItem('webDice.dice')) || 3; } catch {}
 if (!Number.isInteger(total) || total<1 || total>6) total=3;
-let cup=new Dice.Cup(total);
+const sound=el('sound'), audio=new DiceAudio.Player(showSound);
+try { audio.enabled=localStorage.getItem('webDice.sound')!=='off'; } catch {}
+let noticeTimer, hitDelay=0;
+function showSound() {
+  const failed=audio.enabled && audio.blocked;
+  sound.classList.toggle('fault',failed);
+  sound.setAttribute('aria-pressed',String(audio.enabled));
+  sound.setAttribute('aria-label',failed ? labels.soundBlocked : labels.sound);
+  sound.title=failed ? labels.soundBlocked : labels.sound;
+  el('soundError').textContent=audio.blocked ? labels.soundBlocked : '';
+  clearTimeout(noticeTimer);
+  el('soundNotice').textContent=failed && !dialog.open ? labels.soundBlocked : '';
+  noticeTimer=setTimeout(()=>{el('soundNotice').textContent='';},4000);
+}
+sound.onclick=()=>{
+  audio.enabled=!audio.enabled;
+  try { localStorage.setItem('webDice.sound',audio.enabled?'on':'off'); } catch {}
+  showSound();
+  if (!audio.enabled) return audio.stop();
+  el('soundNotice').textContent=labels.soundHint;
+  audio.unlock().then(ok=>{
+    if (ok && phase!=='rolling') audio.hit('dice',10);
+    else if (!ok) showSound();
+  });
+};
+el('listen').onclick=()=>audio.preview();
+function impact(kind,speed,x) {
+  if (!dialog.open) audio.hit(kind,speed,x,hitDelay);
+}
+let cup=new Dice.Cup(total,impact);
 let labels, phase='ready';
 let view=0, target=0, lastFrame=0, frame=0, remainder=0;
 let drive, lastForce=0, uprightSince=null, restingSince=null, manual=false, seen=false, protectedUntil=0;
@@ -14551,10 +14842,12 @@ function animate(now) {
   lastFrame=now;
   if (phase==='rolling') {
     remainder+=elapsed;
+    hitDelay=0;
     while (remainder>=Dice.dt) {
       remainder-=Dice.dt;
       const active=(!manual && now-lastForce<100) ? drive : null;
       const rested=cup.step(active);
+      hitDelay+=Dice.dt;
       if (rested) {
         phase='locked';
         spread=cup.spread ? 0 : 1;
@@ -14583,7 +14876,7 @@ function begin(byButton) {
   seen=false;
   target=0;
   cup.age=cup.quiet=remainder=0;
-  if (manual) cup.toss();
+  if (manual) {audio.unlock();cup.toss();}
   refresh();
   schedule();
 }
@@ -14591,7 +14884,7 @@ function change(n) {
   if (phase==='rolling' || n<1 || n>6) return;
   total=n;
   try {localStorage.setItem('webDice.dice',String(n));} catch {}
-  cup=new Dice.Cup(n);
+  cup=new Dice.Cup(n,impact);
   phase='ready';
   seen=false;
   view=target=0;
@@ -14675,6 +14968,7 @@ function watchSignal() {
 motion.onclick=async ()=>{
   if (motionState==='active') return stopMotion('enable');
   if (motion.disabled) return;
+  audio.unlock();
   motionState='waiting';
   refresh();
   try {
@@ -14702,10 +14996,11 @@ function resumeMotion() {
     watchSignal();
   }
 }
-dialog.addEventListener('close',resumeMotion);
+dialog.addEventListener('close',()=>{audio.stop();resumeMotion();});
 document.addEventListener('visibilitychange',()=>{
   resumeMotion();
   if (document.hidden) {
+    audio.stop();
     cancelAnimationFrame(frame);
     frame=lastFrame=0;
   } else schedule();

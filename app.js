@@ -17,6 +17,7 @@ function translate() {
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   labels=t;
+  showSound();
   refresh();
   language.value = choice || 'auto';
   for (const id of ['language','help','close','add','subtract']) el(id).setAttribute('aria-label',t[id]);
@@ -52,7 +53,36 @@ let signalTimer, subscribed=false;
 let total=3;
 try { total=Number(localStorage.getItem('webDice.dice')) || 3; } catch {}
 if (!Number.isInteger(total) || total<1 || total>6) total=3;
-let cup=new Dice.Cup(total);
+const sound=el('sound'), audio=new DiceAudio.Player(showSound);
+try { audio.enabled=localStorage.getItem('webDice.sound')!=='off'; } catch {}
+let noticeTimer, hitDelay=0;
+function showSound() {
+  const failed=audio.enabled && audio.blocked;
+  sound.classList.toggle('fault',failed);
+  sound.setAttribute('aria-pressed',String(audio.enabled));
+  sound.setAttribute('aria-label',failed ? labels.soundBlocked : labels.sound);
+  sound.title=failed ? labels.soundBlocked : labels.sound;
+  el('soundError').textContent=audio.blocked ? labels.soundBlocked : '';
+  clearTimeout(noticeTimer);
+  el('soundNotice').textContent=failed && !dialog.open ? labels.soundBlocked : '';
+  noticeTimer=setTimeout(()=>{el('soundNotice').textContent='';},4000);
+}
+sound.onclick=()=>{
+  audio.enabled=!audio.enabled;
+  try { localStorage.setItem('webDice.sound',audio.enabled?'on':'off'); } catch {}
+  showSound();
+  if (!audio.enabled) return audio.stop();
+  el('soundNotice').textContent=labels.soundHint;
+  audio.unlock().then(ok=>{
+    if (ok && phase!=='rolling') audio.hit('dice',10);
+    else if (!ok) showSound();
+  });
+};
+el('listen').onclick=()=>audio.preview();
+function impact(kind,speed,x) {
+  if (!dialog.open) audio.hit(kind,speed,x,hitDelay);
+}
+let cup=new Dice.Cup(total,impact);
 let labels, phase='ready';
 let view=0, target=0, lastFrame=0, frame=0, remainder=0;
 let drive, lastForce=0, uprightSince=null, restingSince=null, manual=false, seen=false, protectedUntil=0;
@@ -92,10 +122,12 @@ function animate(now) {
   lastFrame=now;
   if (phase==='rolling') {
     remainder+=elapsed;
+    hitDelay=0;
     while (remainder>=Dice.dt) {
       remainder-=Dice.dt;
       const active=(!manual && now-lastForce<100) ? drive : null;
       const rested=cup.step(active);
+      hitDelay+=Dice.dt;
       if (rested) {
         phase='locked';
         spread=cup.spread ? 0 : 1;
@@ -124,7 +156,7 @@ function begin(byButton) {
   seen=false;
   target=0;
   cup.age=cup.quiet=remainder=0;
-  if (manual) cup.toss();
+  if (manual) {audio.unlock();cup.toss();}
   refresh();
   schedule();
 }
@@ -132,7 +164,7 @@ function change(n) {
   if (phase==='rolling' || n<1 || n>6) return;
   total=n;
   try {localStorage.setItem('webDice.dice',String(n));} catch {}
-  cup=new Dice.Cup(n);
+  cup=new Dice.Cup(n,impact);
   phase='ready';
   seen=false;
   view=target=0;
@@ -216,6 +248,7 @@ function watchSignal() {
 motion.onclick=async ()=>{
   if (motionState==='active') return stopMotion('enable');
   if (motion.disabled) return;
+  audio.unlock();
   motionState='waiting';
   refresh();
   try {
@@ -243,10 +276,11 @@ function resumeMotion() {
     watchSignal();
   }
 }
-dialog.addEventListener('close',resumeMotion);
+dialog.addEventListener('close',()=>{audio.stop();resumeMotion();});
 document.addEventListener('visibilitychange',()=>{
   resumeMotion();
   if (document.hidden) {
+    audio.stop();
     cancelAnimationFrame(frame);
     frame=lastFrame=0;
   } else schedule();

@@ -25,13 +25,21 @@ try {
   assert.equal(await withoutApi.locator('#motion').getAttribute('data-state'),'unsupported');
   assert.ok(await withoutApi.locator('#motion').isDisabled());
   await withoutApi.close();
+  const noSound=await context.newPage();
+  await noSound.addInitScript(()=>{window.AudioContext=window.webkitAudioContext=undefined;});
+  await noSound.goto(preview);
+  await noSound.tap('#roll');
+  await noSound.waitForFunction(()=>audio.blocked);
+  assert.ok(await noSound.locator('#soundNotice').innerText());
+  await noSound.waitForFunction(()=>seen);
+  await noSound.close();
   const codes=await page.locator('option').evaluateAll(nodes=>nodes.slice(1).map(n=>n.value));
   for (const [w,h] of [[320,568],[390,844],[360,800],[768,1024],[800,1280],[960,720],[1440,900]]) {
     for (const [width,height] of [[w,h],[h,w]]) {
       await page.setViewportSize({width,height});
       const issues=await page.evaluate(codes=>{
         const problems=[];
-        const checks=['#help','#language','#roll','#subtract','#add','#motion','#cup'];
+        const checks=['#sound','#help','#language','#roll','#subtract','#add','#motion','#cup'];
         for (const code of codes) {
           choice=code;
           translate();
@@ -70,6 +78,27 @@ try {
   assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
   await page.selectOption('#language','auto');
   assert.equal(await page.locator('html').getAttribute('lang'),'zh-TW');
+  const speaker=page.locator('#sound');
+  const bottom=await page.locator('#roll').boundingBox();
+  assert.equal(await speaker.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>!!audio.ctx),false);
+  await speaker.tap();
+  await page.reload();
+  assert.equal(await speaker.getAttribute('aria-pressed'),'false');
+  await page.tap('#roll');
+  await page.waitForFunction(()=>seen);
+  assert.equal(await page.evaluate(()=>!!audio.ctx),false);
+  await page.tap('#help');
+  await page.tap('#listen');
+  await page.waitForFunction(()=>Object.keys(audio.buffers).length===3);
+  await page.waitForFunction(()=>!audio.sources.size);
+  await page.tap('#close');
+  assert.equal(await speaker.getAttribute('aria-pressed'),'false');
+  await speaker.tap();
+  assert.deepEqual(await page.locator('#roll').boundingBox(),bottom);
+  await page.reload();
+  assert.equal(await speaker.getAttribute('aria-pressed'),'true');
+  console.log('Blocked audio fallback, mute persistence, preview without unmuting and control positions passed');
   const state=()=>page.locator('#motion').getAttribute('data-state');
   assert.equal(await state(),'enable');
   const position=await page.locator('#motion').boundingBox();
@@ -79,6 +108,8 @@ try {
   await page.tap('#roll');
   await page.waitForFunction(()=>seen);
   assert.equal(await state(),'denied');
+  await page.waitForFunction(()=>audio.serial>0 && !audio.sources.size);
+  assert.equal(await page.evaluate(()=>audio.ctx.state),'running');
   const result=await page.locator('#status').innerText();
   assert.equal(result,await page.evaluate(()=>cup.scores().join(' · ')));
   assert.equal((await page.locator('#motion').boundingBox()).y,position.y);
@@ -121,26 +152,35 @@ try {
   const initial=await coords();
   await sample('still',14);
   assert.equal(await page.evaluate(()=>motionState==='active' && phase==='ready'),true);
+  const beforeShake=await page.evaluate(()=>audio.serial);
   await sample('shake',34);
+  assert.ok(await page.evaluate(()=>audio.serial)>beforeShake);
   assert.equal(await page.evaluate(()=>phase),'rolling');
   assert.deepEqual(await coords(),initial);
   await sample('still',25);
   await page.waitForFunction(()=>phase==='locked');
   const scores=await page.evaluate(()=>cup.scores());
   assert.equal(await page.evaluate(()=>view),0);
+  const beforeReveal=await page.evaluate(()=>audio.serial);
   await sample('lower',42);
   await sample('flat',18);
   await page.waitForFunction(()=>seen);
   assert.deepEqual(await page.evaluate(()=>cup.scores()),scores);
+  assert.equal(await page.evaluate(()=>audio.serial),beforeReveal);
   assert.equal(await page.locator('#status').innerText(),scores.join(' · '));
   assert.deepEqual(await coords(),initial);
   await sample('still',22);
   await sample('shake',17);
   assert.equal(await page.evaluate(()=>phase),'rolling');
   assert.equal(await state(),'active');
+  await speaker.tap();
+  const afterMute=await page.evaluate(()=>audio.serial);
+  assert.equal(await page.evaluate(()=>audio.sources.size),0);
   await page.tap('#motion');
   assert.equal(await state(),'enable');
   await page.waitForFunction(()=>seen);
+  assert.equal(await page.evaluate(()=>audio.serial),afterMute);
+  await speaker.tap();
   await page.tap('#add');
   await page.tap('#cup');
   await page.waitForFunction(()=>seen);
@@ -162,6 +202,7 @@ try {
   assert.equal(await page.locator('#count').innerText(),'4');
   await page.tap('#roll');
   await page.waitForFunction(()=>seen);
+  assert.ok(await page.evaluate(()=>audio.serial>0 && !audio.blocked));
   const offline=await browser.newContext({offline:true});
   const single=await offline.newPage();
   single.on('pageerror',e=>errors.push(e.message));
@@ -174,6 +215,7 @@ try {
   await single.waitForFunction(()=>seen);
   assert.equal(await single.evaluate(()=>cup.scores().length),3);
   assert.equal(await single.locator('#status').innerText(),await single.evaluate(()=>cup.scores().join(' · ')));
+  assert.ok(await single.evaluate(()=>audio.serial>0 && !audio.blocked));
   assert.deepEqual(errors,[]);
   console.log('Downloads, offline website, separate offline file and roll passed');
 } finally {

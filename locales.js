@@ -36,7 +36,11 @@ const messages = {
     "unsupported": "Motion not supported",
     "active": "Motion on",
     "disable": "Turn off motion",
-    "denied": "Permission denied · Retry"
+    "denied": "Permission denied · Retry",
+    "sound": "Sound",
+    "listen": "Test sound",
+    "soundHint": "Silent mode, locking the screen or switching apps may interrupt sound.",
+    "soundBlocked": "Sound unavailable. Check volume or tap Roll to retry."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -73,7 +77,11 @@ const messages = {
     "unsupported": "瀏覽器不支援搖動感應",
     "active": "感應已啟用",
     "disable": "關閉搖動感應",
-    "denied": "未授權，點此重試"
+    "denied": "未授權，點此重試",
+    "sound": "音效",
+    "listen": "試聽音效",
+    "soundHint": "靜音、鎖定螢幕或切換 App 可能讓音效中斷。",
+    "soundBlocked": "音效無法播放。請檢查音量，或按「搖骰子」重試。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -110,7 +118,11 @@ const messages = {
     "unsupported": "浏览器不支持摇动感应",
     "active": "感应已开启",
     "disable": "关闭摇动感应",
-    "denied": "未授权，点此重试"
+    "denied": "未授权，点此重试",
+    "sound": "音效",
+    "listen": "试听音效",
+    "soundHint": "静音、锁屏或切换应用可能导致声音中断。",
+    "soundBlocked": "无法播放音效。请检查音量，或按“摇骰子”重试。"
   },
   "ja": {
     "name": "日本語",
@@ -147,7 +159,11 @@ const messages = {
     "unsupported": "モーション非対応",
     "active": "モーション有効",
     "disable": "モーションを無効にする",
-    "denied": "許可なし・再試行"
+    "denied": "許可なし・再試行",
+    "sound": "効果音",
+    "listen": "音を試す",
+    "soundHint": "消音、画面ロック、アプリの切り替えで音が止まることがあります。",
+    "soundBlocked": "音が出ません。音量を確認するか、「振る」で再試行してください。"
   },
   "ko": {
     "name": "한국어",
@@ -184,7 +200,11 @@ const messages = {
     "unsupported": "동작 감지 미지원",
     "active": "동작 감지 켜짐",
     "disable": "동작 감지 끄기",
-    "denied": "권한 없음 · 다시 시도"
+    "denied": "권한 없음 · 다시 시도",
+    "sound": "효과음",
+    "listen": "소리 테스트",
+    "soundHint": "무음 모드, 화면 잠금, 앱 전환 시 소리가 끊길 수 있습니다.",
+    "soundBlocked": "소리를 재생할 수 없습니다. 음량을 확인하거나 굴리기를 눌러 다시 시도하세요."
   },
   "es": {
     "name": "Español",
@@ -221,7 +241,11 @@ const messages = {
     "unsupported": "Movimiento no compatible",
     "active": "Movimiento activo",
     "disable": "Desactivar movimiento",
-    "denied": "Sin permiso · Reintentar"
+    "denied": "Sin permiso · Reintentar",
+    "sound": "Sonido",
+    "listen": "Probar sonido",
+    "soundHint": "El modo silencio, el bloqueo de pantalla o cambiar de app pueden interrumpir el sonido.",
+    "soundBlocked": "No hay sonido. Comprueba el volumen o toca Lanzar para reintentar."
   },
   "pt": {
     "name": "Português",
@@ -258,7 +282,11 @@ const messages = {
     "unsupported": "Movimento não suportado",
     "active": "Movimento ativo",
     "disable": "Desativar movimento",
-    "denied": "Sem permissão · Tentar de novo"
+    "denied": "Sem permissão · Tentar de novo",
+    "sound": "Som",
+    "listen": "Testar som",
+    "soundHint": "O modo silencioso, o bloqueio da tela ou a troca de app podem interromper o som.",
+    "soundBlocked": "Som indisponível. Confira o volume ou toque em Lançar para tentar de novo."
   },
   "fr": {
     "name": "Français",
@@ -295,7 +323,11 @@ const messages = {
     "unsupported": "Mouvement non pris en charge",
     "active": "Mouvement activé",
     "disable": "Désactiver le mouvement",
-    "denied": "Accès refusé · Réessayer"
+    "denied": "Accès refusé · Réessayer",
+    "sound": "Son",
+    "listen": "Tester le son",
+    "soundHint": "Le mode silencieux, le verrouillage de l’écran ou le changement d’appli peuvent couper le son.",
+    "soundBlocked": "Son indisponible. Vérifiez le volume ou touchez Lancer pour réessayer."
   },
   "de": {
     "name": "Deutsch",
@@ -332,7 +364,11 @@ const messages = {
     "unsupported": "Bewegung nicht unterstützt",
     "active": "Bewegung aktiv",
     "disable": "Bewegung deaktivieren",
-    "denied": "Keine Freigabe · Erneut versuchen"
+    "denied": "Keine Freigabe · Erneut versuchen",
+    "sound": "Ton",
+    "listen": "Ton testen",
+    "soundHint": "Stummschaltung, Bildschirmsperre oder App-Wechsel können den Ton unterbrechen.",
+    "soundBlocked": "Ton nicht verfügbar. Lautstärke prüfen oder zum Wiederholen auf Würfeln tippen."
   },
   "it": {
     "name": "Italiano",
@@ -369,7 +405,11 @@ const messages = {
     "unsupported": "Movimento non supportato",
     "active": "Movimento attivo",
     "disable": "Disattiva movimento",
-    "denied": "Accesso negato · Riprova"
+    "denied": "Accesso negato · Riprova",
+    "sound": "Suono",
+    "listen": "Prova audio",
+    "soundHint": "Il silenzioso, il blocco dello schermo o il cambio di app possono interrompere il suono.",
+    "soundBlocked": "Audio non disponibile. Controlla il volume o tocca Lancia per riprovare."
   },
   "ru": {
     "name": "Русский",
@@ -406,7 +446,11 @@ const messages = {
     "unsupported": "Движение не поддерживается",
     "active": "Датчик включён",
     "disable": "Отключить датчик",
-    "denied": "Нет доступа · Повторить"
+    "denied": "Нет доступа · Повторить",
+    "sound": "Звук",
+    "listen": "Проверить звук",
+    "soundHint": "Беззвучный режим, блокировка экрана или смена приложения могут прервать звук.",
+    "soundBlocked": "Звук недоступен. Проверьте громкость или нажмите «Бросить» для повтора."
   },
   "tr": {
     "name": "Türkçe",
@@ -443,7 +487,11 @@ const messages = {
     "unsupported": "Hareket desteklenmiyor",
     "active": "Hareket etkin",
     "disable": "Hareketi kapat",
-    "denied": "İzin yok · Tekrar dene"
+    "denied": "İzin yok · Tekrar dene",
+    "sound": "Ses",
+    "listen": "Sesi dene",
+    "soundHint": "Sessiz mod, ekran kilidi veya uygulama değiştirme sesi kesebilir.",
+    "soundBlocked": "Ses kullanılamıyor. Ses düzeyini kontrol edin veya tekrar denemek için Zar at’a dokunun."
   },
   "ar": {
     "name": "العربية",
@@ -480,7 +528,11 @@ const messages = {
     "unsupported": "استشعار الحركة غير مدعوم",
     "active": "استشعار الحركة مفعّل",
     "disable": "إيقاف استشعار الحركة",
-    "denied": "لا إذن · أعد المحاولة"
+    "denied": "لا إذن · أعد المحاولة",
+    "sound": "الصوت",
+    "listen": "اختبار الصوت",
+    "soundHint": "قد ينقطع الصوت عند تفعيل الوضع الصامت أو قفل الشاشة أو تبديل التطبيقات.",
+    "soundBlocked": "الصوت غير متاح. تحقّق من مستوى الصوت أو اضغط على زر الرمي للمحاولة مجددًا."
   },
   "hi": {
     "name": "हिन्दी",
@@ -517,7 +569,11 @@ const messages = {
     "unsupported": "गति सेंसर समर्थित नहीं है",
     "active": "गति सेंसर चालू है",
     "disable": "गति सेंसर बंद करें",
-    "denied": "अनुमति नहीं · फिर कोशिश करें"
+    "denied": "अनुमति नहीं · फिर कोशिश करें",
+    "sound": "ध्वनि",
+    "listen": "आवाज़ जाँचें",
+    "soundHint": "साइलेंट मोड, स्क्रीन लॉक या ऐप बदलने से आवाज़ रुक सकती है।",
+    "soundBlocked": "आवाज़ नहीं आ रही। वॉल्यूम जाँचें या दोबारा कोशिश करने के लिए फेंकें दबाएँ।"
   },
   "bn": {
     "name": "বাংলা",
@@ -554,7 +610,11 @@ const messages = {
     "unsupported": "গতি সেন্সর সমর্থিত নয়",
     "active": "গতি সেন্সর চালু",
     "disable": "গতি সেন্সর বন্ধ করুন",
-    "denied": "অনুমতি নেই · আবার চেষ্টা করুন"
+    "denied": "অনুমতি নেই · আবার চেষ্টা করুন",
+    "sound": "শব্দ",
+    "listen": "শব্দ পরীক্ষা করুন",
+    "soundHint": "সাইলেন্ট মোড, স্ক্রিন লক বা অ্যাপ বদলালে শব্দ থেমে যেতে পারে।",
+    "soundBlocked": "শব্দ চালানো যাচ্ছে না। ভলিউম দেখুন বা আবার চেষ্টা করতে চালুন চাপুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -591,7 +651,11 @@ const messages = {
     "unsupported": "Gerakan tidak didukung",
     "active": "Gerakan aktif",
     "disable": "Matikan gerakan",
-    "denied": "Izin ditolak · Coba lagi"
+    "denied": "Izin ditolak · Coba lagi",
+    "sound": "Suara",
+    "listen": "Uji suara",
+    "soundHint": "Mode senyap, mengunci layar, atau berpindah aplikasi dapat menghentikan suara.",
+    "soundBlocked": "Suara tidak tersedia. Periksa volume atau ketuk Lempar untuk mencoba lagi."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -628,7 +692,11 @@ const messages = {
     "unsupported": "Không hỗ trợ cảm biến",
     "active": "Đã bật cảm biến",
     "disable": "Tắt cảm biến",
-    "denied": "Chưa cấp quyền · Thử lại"
+    "denied": "Chưa cấp quyền · Thử lại",
+    "sound": "Âm thanh",
+    "listen": "Thử âm thanh",
+    "soundHint": "Chế độ im lặng, khóa màn hình hoặc chuyển ứng dụng có thể làm gián đoạn âm thanh.",
+    "soundBlocked": "Không phát được âm thanh. Kiểm tra âm lượng hoặc nhấn Lắc để thử lại."
   },
   "th": {
     "name": "ไทย",
@@ -665,7 +733,11 @@ const messages = {
     "unsupported": "ไม่รองรับเซ็นเซอร์การเคลื่อนไหว",
     "active": "เปิดเซ็นเซอร์แล้ว",
     "disable": "ปิดเซ็นเซอร์",
-    "denied": "ไม่ได้รับอนุญาต · ลองอีกครั้ง"
+    "denied": "ไม่ได้รับอนุญาต · ลองอีกครั้ง",
+    "sound": "เสียง",
+    "listen": "ทดสอบเสียง",
+    "soundHint": "โหมดเงียบ การล็อกหน้าจอ หรือการสลับแอปอาจทำให้เสียงหยุด",
+    "soundBlocked": "เล่นเสียงไม่ได้ ตรวจสอบระดับเสียงหรือแตะทอยเพื่อลองอีกครั้ง"
   }
 };
 

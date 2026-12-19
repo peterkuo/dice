@@ -11,7 +11,13 @@ A 3D dice cup for iPhone, iPad, Android phones and tablets, and desktop browsers
 - Rest the bottom edge on a table and hold the device upright until the dice settle. Slowly lower it screen up. The view follows the tilt. The upward faces stay fixed, and the result lists each die from left to right. Apply your own game rules.
 - Tap the cup to reveal a settled roll. Press **Roll** to throw again at any time. This also works with a keyboard, without sensors or when permission is denied.
 
-On touch devices, a phone icon below the dice values stays visible throughout each roll. Tap the amber control to enable motion or retry after a denied request or missing signal. Green means the app has received motion data. Tap again to turn it off. If the signal stops for five seconds in the foreground, the control offers a retry. A gray message explains when the connection requires HTTPS or the browser lacks motion support. The plain HTTP network preview supports tap rolls. Local file support varies by browser. See [motion permission](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent/requestPermission_static). Sensor readings stay on the device. Only the language and dice count are saved locally. There is no account, tracking or remote dependency. Rolls are for casual play. Sensor calibration, collision forces and stabilization are approximations.
+On touch devices, a phone icon below the dice values stays visible throughout each roll. Tap the amber control to enable motion or retry after a denied request or missing signal. Green means the app has received motion data. Tap again to turn it off. If the signal stops for five seconds in the foreground, the control offers a retry. A gray message explains when the connection requires HTTPS or the browser lacks motion support. The plain HTTP network preview supports tap rolls. Local file support varies by browser. See [motion permission](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent/requestPermission_static). Sensor readings stay on the device. Only your language, dice count and sound preference are saved locally. There is no account, tracking or remote dependency. Rolls are for casual play. Sensor calibration, collision forces and stabilization are approximations.
+
+## Sound
+
+Sound starts on by default. Tap the speaker to mute or restore it. The app remembers your choice. **? → Test sound** plays a die click, a dome hit and a felt landing in order, even if rolls are muted. It leaves your preference unchanged.
+
+Each sound is synthesized locally from a collision. Stronger impacts are louder. Settling and tilting to read the dice are quiet. Silent mode, screen lock, switching apps or browser audio restrictions can interrupt playback. Check the device volume and try the speaker or Roll again. The dice work without audio.
 
 ## Installation, offline use and updates
 
@@ -26,14 +32,14 @@ Use Node.js 22.15+ or 24+ and Git. No installation is required for the site, off
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4896
+node tools/preview.mjs 4897
 ```
 
-Open [the local preview](http://127.0.0.1:4896/). For the optional browser tests, keep that server running, install Microsoft Edge and use a second terminal in this folder.
+Open [the local preview](http://127.0.0.1:4897/). For the optional browser tests, keep that server running, install Microsoft Edge and use a second terminal in this folder.
 
 ```sh
 npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
-node tools/browser.mjs http://127.0.0.1:4896/
+node tools/browser.mjs http://127.0.0.1:4897/
 ```
 
 Regenerate the three app icons with `node tools/icons.mjs`. After explicit release approval and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main. The tool uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the deployment and update the public directory. Verify the site separately.

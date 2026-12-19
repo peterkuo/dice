@@ -278,3 +278,52 @@ test('both shoulders of the dome deflect an upward throw inward before the crown
     assert.ok(side.vx*x<0);
   }
 });
+
+const {synth, volume}=createRequire(import.meta.url)('../sound.js');
+
+test('only approaching contacts produce sound, once per pair, with the right material',()=>{
+  for (const kind of ['dice','glass','felt','still']) {
+    const hits=[];
+    const cup=new Cup(kind==='dice'?2:1,(...event)=>hits.push(event));
+    for (const [i,b] of cup.bodies.entries()) {
+      b.position.set(kind==='dice'?i*2-1:0,kind==='still'?.5:2,0);
+      b.quaternion.set(0,0,0,1);
+      b.velocity.set(kind==='dice'?6-i*12:0,kind==='glass'?20:kind==='felt'?-15:0,0);
+    }
+    for(let i=0;i<30;i++) cup.step();
+    assert.deepEqual(hits.map(hit=>hit[0]),kind==='still'?[]:[kind]);
+    for (const [,speed,x] of hits) assert.ok(speed>5 && Math.abs(x)<.01);
+  }
+});
+
+test('sound levels rise with impact speed and each material decays to silence',()=>{
+  for (const rate of [44100,48000]) {
+    const timbres=[];
+    for (const kind of ['dice','glass','felt']) {
+      const samples=synth(kind,rate);
+      assert.ok(samples.every(Number.isFinite));
+      const peak=Math.max(...samples.map(Math.abs));
+      assert.ok(peak>.7 && peak*volume(kind,40)<.65);
+      assert.ok(Math.max(...samples.slice(-100).map(Math.abs))<.005);
+      assert.equal(volume(kind,.2),0);
+      assert.ok(volume(kind,2)<volume(kind,8) && volume(kind,8)<volume(kind,15));
+      assert.equal(volume(kind,19),volume(kind,50));
+      for (const other of timbres) assert.notDeepEqual(samples,other);
+      timbres.push(samples);
+    }
+  }
+});
+
+test('audio feedback does not change identical throws or consume throw randomness',()=>{
+  const quiet=new Cup(3), audible=new Cup(3,kind=>synth(kind,44100));
+  for (const cup of [quiet,audible]) {
+    for (const [i,b] of cup.bodies.entries()) {
+      b.velocity.set(i-2,18,5-i);
+      b.angularVelocity.set(15,-8+i,17);
+    }
+    for (let i=0;i<350;i++) if (cup.step()) break;
+  }
+  assert.deepEqual(quiet.scores(),audible.scores());
+  assert.deepEqual(quiet.bodies.map(b=>b.position),audible.bodies.map(b=>b.position));
+  assert.doesNotMatch(read('sound.js'),/Math\.random/);
+});
