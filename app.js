@@ -71,6 +71,70 @@ const motionBlocked=!touch ? 'unsupported' : !window.isSecureContext ? 'needsHtt
   !window.DeviceMotionEvent ? 'unsupported' : null;
 let motionState=motionBlocked || 'enable';
 let signalTimer, subscribed=false;
+// Locking is optional. Keep the device-relative layout even when the browser
+// requires fullscreen, and never wait for a lock before processing motion.
+const appleDevice=/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints>1 && /Mac/.test(navigator.platform));
+const lockTipKey=appleDevice ? 'lockApple' : 'lockAndroid';
+let portraitRequest=null, lockTipTimer, tipShown=false;
+
+function unlockPortrait() {
+  try { screen.orientation?.unlock?.(); } catch {
+    // The browser may already have released the screen on backgrounding.
+  }
+}
+
+function releasePortrait() {
+  const held=portraitRequest?.held;
+  portraitRequest=null;
+  clearTimeout(lockTipTimer);
+  lockTipTimer=undefined;
+  if (held) unlockPortrait();
+}
+
+async function lockPortrait() {
+  if (!subscribed || document.hidden || portraitRequest) return;
+  const request=portraitRequest={held:false,failed:false};
+  try {
+    if (typeof screen.orientation?.lock==='function') {
+      await screen.orientation.lock('portrait-primary');
+      // A late grant must neither leak a lock nor unlock a newer session.
+      if (portraitRequest!==request) {
+        if (!portraitRequest || portraitRequest.failed) unlockPortrait();
+        return;
+      }
+      request.held=true;
+      return;
+    }
+  } catch {
+    if (portraitRequest!==request) return;
+  }
+  request.failed=true;
+  showMotion();
+}
+
+function showMotion() {
+  const enabled=motionState==='active';
+  if (enabled && portraitRequest?.failed && !tipShown && !dialog.open && !document.hidden) {
+    tipShown=true;
+    lockTipTimer=setTimeout(()=>{
+      lockTipTimer=undefined;
+      showMotion();
+    },4200);
+  }
+  motion.dataset.state=motionState;
+  motion.disabled=!!motionBlocked || motionState==='waiting';
+  const caption=motion.querySelector('span');
+  let hint=labels[motionState];
+  if (enabled && lockTipTimer!==undefined) hint=labels[lockTipKey];
+  else if (motionState==='unsupported') hint=labels.tap;
+  else if (['enable','needsHttps','retry'].includes(motionState)) hint+=' · '+labels.tap;
+  if (caption.textContent!==hint) caption.textContent=hint;
+  motion.setAttribute('aria-pressed',String(enabled));
+  motion.title=enabled ? labels.disable : hint;
+  motion.setAttribute('aria-label',motion.title);
+}
+
 let total=3;
 try { total=Number(localStorage.getItem('webDice.dice')) || 3; } catch {}
 if (!Number.isInteger(total) || total<1 || total>6) total=3;
@@ -116,16 +180,8 @@ function refresh() {
   el('add').disabled=total>=6 || phase==='rolling';
   const showResult=phase==='locked' && seen;
   el('retry').hidden=motionState!=='denied';
-  motion.dataset.state=motionState;
-  motion.disabled=!!motionBlocked || motionState==='waiting';
-  const caption=motion.querySelector('span');
-  let hint=labels[motionState];
-  if (motionState==='unsupported') hint=labels.tap;
-  else if (['enable','needsHttps','retry'].includes(motionState)) hint+=' · '+labels.tap;
-  if (caption.textContent!==hint) caption.textContent=hint;
+  showMotion();
   const enabled=motionState==='active';
-  motion.setAttribute('aria-pressed',String(enabled));
-  motion.title=enabled ? labels.disable : hint;
   const button=el('cup');
   button.disabled=enabled || phase==='rolling' || motionState==='waiting';
   button.setAttribute('aria-label',enabled ? labels.shake : labels.tap);
@@ -244,6 +300,7 @@ function stopMotion(reason) {
   clearTimeout(signalTimer);
   window.removeEventListener('devicemotion',onMotion);
   subscribed=false;
+  releasePortrait();
   motionState=reason;
   pauseSensor();
   if (phase!=='ready') {
@@ -287,7 +344,9 @@ async function enableMotion() {
     sensor.reset();
     window.addEventListener('devicemotion',onMotion);
     subscribed=true;
+    tipShown=false;
     watchSignal();
+    lockPortrait();
   } catch (error) {
     stopMotion(error.name==='NotAllowedError' ? 'denied' : 'retry');
   }
@@ -314,10 +373,14 @@ dialog.addEventListener('close',()=>{
 document.addEventListener('visibilitychange',()=>{
   resumeMotion();
   if (document.hidden) {
+    releasePortrait();
     audio.stop();
     cancelAnimationFrame(frame);
     frame=lastFrame=0;
-  } else schedule();
+  } else {
+    lockPortrait();
+    schedule();
+  }
 });
 new ResizeObserver(render).observe(el('cup'));
 translate();

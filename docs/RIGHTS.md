@@ -5,6 +5,7 @@
 | 內容與來源 | 權利人與授權 | 使用、修改與散布 |
 | --- | --- | --- |
 | 本機 webapp-kit、專案程式、說明、翻譯 | TaiOne，MIT | 延用範本與既有聲明。商用、修改及再散布時保留 LICENSE 和著作權聲明。 |
+| 直向鎖定與提示 | 參考同作者 webDrinks，TaiOne，MIT | 依 webDice 的感應狀態與單行資訊列實作，保留原有 MIT 聲明。使用瀏覽器內建 Screen Orientation API，不新增外部依賴。 |
 | 透明圓頂、金屬底座、骰子、紋理、控制圖示、主畫面圖示 | 專案自製，MIT | Canvas、內嵌 SVG、tools/icons.mjs 繪製。使用系統字型，不附字型檔。 |
 | [cannon-es 0.20.0](https://github.com/pmndrs/cannon-es/tree/v0.20.0)，[原始 MIT 授權](https://github.com/pmndrs/cannon-es/blob/v0.20.0/LICENSE) | 2015 cannon.js Authors，MIT | npm 同版 dist/cannon-es.js 改成單檔閉包，只匯出需要的六項，附 Node 測試入口。保留授權於 cannon.js、THIRD_PARTY.txt 及離線檔。可商用、修改、再散布，須保留原文。 |
 | 骰子、透明罩與絨面音效 | 專案自製，MIT | sound.js 用 Web Audio 在本機合成短脈衝與共振。未取用錄音、音源庫或第三方音效。試聽錄音僅供本機驗收，不打包。 |

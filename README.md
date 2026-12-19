@@ -8,6 +8,8 @@ A 3D dice cup for iPhone, iPad, Android phones and tablets, and desktop browsers
 
 - Open **Settings** (gear) to choose one to six dice, sound and language. The default is three dice.
 - On a compatible phone or tablet, tap **Enable motion** below the cup and allow access. Green means the app is receiving motion data. Tap the green indicator to turn motion off.
+- When you enable motion, webDice requests portrait lock without entering full screen. If the browser cannot lock the screen, the indicator briefly shows a tip once motion data arrives. You can keep rolling. Open **?** to read the instructions again.
+- If the display rotates, hold the device upright. On iPhone or iPad, turn on Rotation Lock in Control Center. On Android, turn off Auto-rotate in Quick Settings. The app releases its own lock when you turn off motion, lose the signal or leave the app. It cannot change your system setting.
 - Hold securely and shake gently. The cup stays aligned with the device. The dice can strike the side wall or the rounded dome. Turning the device sideways keeps the side view.
 - Stand the device on its bottom edge and hold it upright until the dice settle. Slowly lower it screen up to see the pips. The view changes while the faces stay fixed. Return upright to shake again. Tapping the cup is disabled during motion play.
 - Without motion, tap the cup (or focus it and press Enter or Space) to roll and see the top view automatically. No separate roll button or numerical readout is needed. Screen readers announce the individual faces.
@@ -33,14 +35,14 @@ Use Node.js 22.15+ or 24+ and Git. No installation is required for the site, off
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4898
+node tools/preview.mjs 4901
 ```
 
-Open [the local preview](http://127.0.0.1:4898/). For the optional browser tests, keep that server running, install Microsoft Edge and use a second terminal in this folder.
+Open [the local preview](http://127.0.0.1:4901/). For the optional browser tests, keep that server running, install Microsoft Edge and use a second terminal in this folder.
 
 ```sh
 npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
-node tools/browser.mjs http://127.0.0.1:4898/
+node tools/browser.mjs http://127.0.0.1:4901/
 ```
 
 Regenerate the three app icons with `node tools/icons.mjs`. After explicit release approval and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main. The tool uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the deployment and update the public directory. Verify the site separately.

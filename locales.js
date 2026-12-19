@@ -36,7 +36,10 @@ const messages = {
     "soundHint": "Silent mode, locking the screen or switching apps may interrupt sound.",
     "soundBlocked": "Check the volume and try the speaker again.",
     "settings": "Settings",
-    "dice": "Dice"
+    "dice": "Dice",
+    "lockApple": "Hold upright. Lock rotation in Control Center.",
+    "lockAndroid": "Hold upright and turn off auto-rotate.",
+    "lockGuide": "If the screen turns as you shake, hold the device upright. On iPhone or iPad, turn on Rotation Lock in Control Center. On Android, turn off Auto-rotate in Quick Settings."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -73,7 +76,10 @@ const messages = {
     "soundHint": "靜音、鎖定螢幕或切換 App 可能讓音效中斷。",
     "soundBlocked": "請檢查音量，再點喇叭試試。",
     "settings": "設定",
-    "dice": "骰子顆數"
+    "dice": "骰子顆數",
+    "lockApple": "請先直立拿好，在控制中心鎖定直向。",
+    "lockAndroid": "請先直立拿好，關閉螢幕自動旋轉。",
+    "lockGuide": "如果搖動時畫面跟著轉，請先把裝置直立拿好。iPhone 或 iPad 請在控制中心開啟「直向鎖定」或「旋轉鎖定」。Android 請在快速設定中關閉「自動旋轉」。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -110,7 +116,10 @@ const messages = {
     "soundHint": "静音、锁屏或切换应用可能导致声音中断。",
     "soundBlocked": "请检查音量，再点扬声器重试。",
     "settings": "设置",
-    "dice": "骰子数量"
+    "dice": "骰子数量",
+    "lockApple": "请先竖直拿好，在控制中心锁定竖屏。",
+    "lockAndroid": "请先竖直拿好，关闭屏幕自动旋转。",
+    "lockGuide": "如果摇动时画面跟着转，请先竖直握住设备。iPhone 或 iPad 请在控制中心开启竖排方向锁定或旋转锁定。Android 请在快捷设置中关闭自动旋转。"
   },
   "ja": {
     "name": "日本語",
@@ -147,7 +156,10 @@ const messages = {
     "soundHint": "消音、画面ロック、アプリの切り替えで音が止まることがあります。",
     "soundBlocked": "音量を確認し、スピーカーをもう一度タップしてください。",
     "settings": "設定",
-    "dice": "サイコロの数"
+    "dice": "サイコロの数",
+    "lockApple": "縦に持ち、コントロールセンターで画面の回転をロック。",
+    "lockAndroid": "縦に持ち、画面の自動回転をオフにしてください。",
+    "lockGuide": "振ると画面が回転する場合は、端末を縦に持ちます。iPhone や iPad ではコントロールセンターで画面の回転をロックします。Android ではクイック設定で自動回転をオフにします。"
   },
   "ko": {
     "name": "한국어",
@@ -184,7 +196,10 @@ const messages = {
     "soundHint": "무음 모드, 화면 잠금, 앱 전환 시 소리가 끊길 수 있습니다.",
     "soundBlocked": "음량을 확인하고 스피커를 다시 누르세요.",
     "settings": "설정",
-    "dice": "주사위 수"
+    "dice": "주사위 수",
+    "lockApple": "세로로 들고 제어 센터에서 회전을 잠그세요.",
+    "lockAndroid": "세로로 들고 화면 자동 회전을 끄세요.",
+    "lockGuide": "흔들 때 화면이 회전하면 기기를 세로로 드세요. iPhone 또는 iPad에서는 제어 센터에서 화면 회전을 잠그세요. Android에서는 빠른 설정에서 자동 회전을 끄세요."
   },
   "es": {
     "name": "Español",
@@ -221,7 +236,10 @@ const messages = {
     "soundHint": "El modo silencio, el bloqueo de pantalla o cambiar de app pueden interrumpir el sonido.",
     "soundBlocked": "Revisa el volumen y vuelve a tocar el altavoz.",
     "settings": "Ajustes",
-    "dice": "Dados"
+    "dice": "Dados",
+    "lockApple": "En vertical, bloquea el giro en el Centro de control.",
+    "lockAndroid": "En vertical, desactiva el giro automático.",
+    "lockGuide": "Si la pantalla gira al agitar, sostén el dispositivo en vertical. En iPhone o iPad, bloquea la rotación en el Centro de control. En Android, desactiva el giro automático en los ajustes rápidos."
   },
   "pt": {
     "name": "Português",
@@ -258,7 +276,10 @@ const messages = {
     "soundHint": "O modo silencioso, o bloqueio da tela ou a troca de app podem interromper o som.",
     "soundBlocked": "Confira o volume e toque no alto-falante de novo.",
     "settings": "Configurações",
-    "dice": "Dados"
+    "dice": "Dados",
+    "lockApple": "Na vertical, trave a rotação na Central de Controle.",
+    "lockAndroid": "Na vertical, desative a rotação automática.",
+    "lockGuide": "Se a tela girar ao sacudir, segure o aparelho na vertical. No iPhone ou iPad, bloqueie a rotação na Central de Controle. No Android, desative a rotação automática nas configurações rápidas."
   },
   "fr": {
     "name": "Français",
@@ -295,7 +316,10 @@ const messages = {
     "soundHint": "Le mode silencieux, le verrouillage de l’écran ou le changement d’appli peuvent couper le son.",
     "soundBlocked": "Vérifiez le volume et touchez de nouveau le haut-parleur.",
     "settings": "Réglages",
-    "dice": "Dés"
+    "dice": "Dés",
+    "lockApple": "En mode portrait, verrouillez la rotation dans le centre de contrôle.",
+    "lockAndroid": "En mode portrait, désactivez la rotation automatique.",
+    "lockGuide": "Si l’écran tourne quand vous secouez l’appareil, tenez-le à la verticale. Sur iPhone ou iPad, verrouillez la rotation dans le centre de contrôle. Sur Android, désactivez la rotation automatique dans les paramètres rapides."
   },
   "de": {
     "name": "Deutsch",
@@ -332,7 +356,10 @@ const messages = {
     "soundHint": "Stummschaltung, Bildschirmsperre oder App-Wechsel können den Ton unterbrechen.",
     "soundBlocked": "Lautstärke prüfen und erneut auf den Lautsprecher tippen.",
     "settings": "Einstellungen",
-    "dice": "Würfel"
+    "dice": "Würfel",
+    "lockApple": "Hochkant halten. Drehung im Kontrollzentrum sperren.",
+    "lockAndroid": "Hochkant halten und „Automatisch drehen“ ausschalten.",
+    "lockGuide": "Dreht sich der Bildschirm beim Schütteln, halte das Gerät hochkant. Aktiviere auf dem iPhone oder iPad die Ausrichtungssperre im Kontrollzentrum. Deaktiviere auf Android „Automatisch drehen“ in den Schnelleinstellungen."
   },
   "it": {
     "name": "Italiano",
@@ -369,7 +396,10 @@ const messages = {
     "soundHint": "Il silenzioso, il blocco dello schermo o il cambio di app possono interrompere il suono.",
     "soundBlocked": "Controlla il volume e tocca di nuovo l’altoparlante.",
     "settings": "Impostazioni",
-    "dice": "Dadi"
+    "dice": "Dadi",
+    "lockApple": "In verticale, blocca la rotazione nel Centro di Controllo.",
+    "lockAndroid": "In verticale, disattiva la rotazione automatica.",
+    "lockGuide": "Se lo schermo ruota quando scuoti il dispositivo, tienilo in verticale. Su iPhone o iPad, blocca la rotazione nel Centro di Controllo. Su Android, disattiva la rotazione automatica nelle impostazioni rapide."
   },
   "ru": {
     "name": "Русский",
@@ -406,7 +436,10 @@ const messages = {
     "soundHint": "Беззвучный режим, блокировка экрана или смена приложения могут прервать звук.",
     "soundBlocked": "Проверьте громкость и снова нажмите на динамик.",
     "settings": "Настройки",
-    "dice": "Кости"
+    "dice": "Кости",
+    "lockApple": "Держите вертикально. В Пункте управления заблокируйте поворот.",
+    "lockAndroid": "Держите вертикально и отключите автоповорот.",
+    "lockGuide": "Если при встряхивании экран поворачивается, держите устройство вертикально. На iPhone или iPad включите блокировку ориентации в Пункте управления. На Android отключите автоповорот в быстрых настройках."
   },
   "tr": {
     "name": "Türkçe",
@@ -443,7 +476,10 @@ const messages = {
     "soundHint": "Sessiz mod, ekran kilidi veya uygulama değiştirme sesi kesebilir.",
     "soundBlocked": "Ses düzeyini kontrol edip hoparlöre tekrar dokunun.",
     "settings": "Ayarlar",
-    "dice": "Zar sayısı"
+    "dice": "Zar sayısı",
+    "lockApple": "Dik tutun. Denetim Merkezi’nde dönüşü kilitleyin.",
+    "lockAndroid": "Dik tutup otomatik döndürmeyi kapatın.",
+    "lockGuide": "Sallarken ekran dönerse cihazı dik tutun. iPhone veya iPad’de Denetim Merkezi’nden yön kilidini açın. Android’de hızlı ayarlardan otomatik döndürmeyi kapatın."
   },
   "ar": {
     "name": "العربية",
@@ -480,7 +516,10 @@ const messages = {
     "soundHint": "قد ينقطع الصوت عند تفعيل الوضع الصامت أو قفل الشاشة أو تبديل التطبيقات.",
     "soundBlocked": "تحقق من مستوى الصوت واضغط على مكبر الصوت مجددًا.",
     "settings": "الإعدادات",
-    "dice": "عدد النرد"
+    "dice": "عدد النرد",
+    "lockApple": "أمسك الجهاز عموديًا واقفل التدوير من مركز التحكم.",
+    "lockAndroid": "أمسك الجهاز عموديًا وأوقف التدوير التلقائي.",
+    "lockGuide": "إذا دارت الشاشة عند الهز، فأمسك الجهاز عموديًا. على iPhone أو iPad، فعّل قفل التدوير من مركز التحكم. على Android، أوقف التدوير التلقائي من الإعدادات السريعة."
   },
   "hi": {
     "name": "हिन्दी",
@@ -517,7 +556,10 @@ const messages = {
     "soundHint": "साइलेंट मोड, स्क्रीन लॉक या ऐप बदलने से आवाज़ रुक सकती है।",
     "soundBlocked": "आवाज़ जाँचें और स्पीकर फिर छुएँ।",
     "settings": "सेटिंग",
-    "dice": "पासों की संख्या"
+    "dice": "पासों की संख्या",
+    "lockApple": "सीधा पकड़ें और कंट्रोल सेंटर में रोटेशन लॉक करें।",
+    "lockAndroid": "सीधा पकड़ें और ऑटो-रोटेट बंद करें।",
+    "lockGuide": "अगर हिलाने पर स्क्रीन घूमती है, तो डिवाइस सीधा पकड़ें। iPhone या iPad पर कंट्रोल सेंटर में रोटेशन लॉक चालू करें। Android पर क्विक सेटिंग में ऑटो-रोटेट बंद करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -554,7 +596,10 @@ const messages = {
     "soundHint": "সাইলেন্ট মোড, স্ক্রিন লক বা অ্যাপ বদলালে শব্দ থেমে যেতে পারে।",
     "soundBlocked": "ভলিউম দেখে স্পিকারে আবার টোকা দিন।",
     "settings": "সেটিংস",
-    "dice": "পাশার সংখ্যা"
+    "dice": "পাশার সংখ্যা",
+    "lockApple": "সোজা ধরুন। কন্ট্রোল সেন্টারে ঘূর্ণন লক করুন।",
+    "lockAndroid": "সোজা ধরে অটো-রোটেট বন্ধ করুন।",
+    "lockGuide": "ঝাঁকানোর সময় স্ক্রিন ঘুরলে ডিভাইসটি সোজা ধরুন। iPhone বা iPad-এ কন্ট্রোল সেন্টার থেকে রোটেশন লক চালু করুন। Android-এ দ্রুত সেটিংস থেকে অটো-রোটেট বন্ধ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -591,7 +636,10 @@ const messages = {
     "soundHint": "Mode senyap, mengunci layar, atau berpindah aplikasi dapat menghentikan suara.",
     "soundBlocked": "Periksa volume dan ketuk pengeras suara lagi.",
     "settings": "Pengaturan",
-    "dice": "Jumlah dadu"
+    "dice": "Jumlah dadu",
+    "lockApple": "Pegang tegak. Kunci rotasi di Pusat Kontrol.",
+    "lockAndroid": "Pegang tegak dan matikan putar otomatis.",
+    "lockGuide": "Jika layar berputar saat digoyang, pegang perangkat tegak. Di iPhone atau iPad, kunci rotasi di Pusat Kontrol. Di Android, matikan putar otomatis di setelan cepat."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -628,7 +676,10 @@ const messages = {
     "soundHint": "Chế độ im lặng, khóa màn hình hoặc chuyển ứng dụng có thể làm gián đoạn âm thanh.",
     "soundBlocked": "Kiểm tra âm lượng rồi chạm lại vào loa.",
     "settings": "Cài đặt",
-    "dice": "Số xúc xắc"
+    "dice": "Số xúc xắc",
+    "lockApple": "Giữ máy dọc, khóa xoay trong Trung tâm điều khiển.",
+    "lockAndroid": "Giữ máy dọc và tắt tự động xoay màn hình.",
+    "lockGuide": "Nếu màn hình xoay khi lắc, hãy giữ máy theo chiều dọc. Trên iPhone hoặc iPad, bật khóa xoay trong Trung tâm điều khiển. Trên Android, tắt tự động xoay trong phần Cài đặt nhanh."
   },
   "th": {
     "name": "ไทย",
@@ -665,7 +716,10 @@ const messages = {
     "soundHint": "โหมดเงียบ การล็อกหน้าจอ หรือการสลับแอปอาจทำให้เสียงหยุด",
     "soundBlocked": "ตรวจสอบระดับเสียงแล้วแตะลำโพงอีกครั้ง",
     "settings": "การตั้งค่า",
-    "dice": "จำนวนลูกเต๋า"
+    "dice": "จำนวนลูกเต๋า",
+    "lockApple": "ถือเครื่องแนวตั้งแล้วล็อกการหมุนในศูนย์ควบคุม",
+    "lockAndroid": "ถือเครื่องแนวตั้งแล้วปิดการหมุนอัตโนมัติ",
+    "lockGuide": "หากหน้าจอหมุนเมื่อเขย่า ให้ถือเครื่องในแนวตั้ง สำหรับ iPhone หรือ iPad ให้เปิดล็อกการหมุนในศูนย์ควบคุม สำหรับ Android ให้ปิดการหมุนอัตโนมัติในการตั้งค่าด่วน"
   }
 };
 

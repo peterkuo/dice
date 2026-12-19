@@ -21,6 +21,16 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
+test('the screen lock is optional and both device guides are available offline',()=>{
+  assert.equal(JSON.parse(read('manifest.webmanifest')).orientation,'portrait-primary');
+  assert.doesNotMatch(read('app.js'),/requestFullscreen/);
+  assert.match(offlineHTML(),/data-text="lockGuide"/);
+  for (const [lang,t] of Object.entries(messages)) {
+    assert.notEqual(t.lockApple,t.lockAndroid,lang);
+    for (const device of ['iPhone','iPad','Android']) assert.ok(t.lockGuide.includes(device),lang);
+  }
+});
+
 test('one portable file with same version and full license', () => {
   const html = read('offline.html');
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');

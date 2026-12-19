@@ -7,10 +7,114 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const preview=process.argv[2] || 'http://127.0.0.1:4173/';
+// Exercise browser capability and permission outcomes without relying on
+// desktop Edge to physically lock a screen or supply accelerometer samples.
+async function testPortrait(context) {
+  for (const device of ['iPhone','iPad','Android']) {
+    const p=await context.newPage();
+    p.setDefaultTimeout(8000);
+    const errors=[];
+    p.on('pageerror',error=>errors.push(error.message));
+    await p.addInitScript(device=>{
+      Object.defineProperty(navigator,'userAgent',{value:device==='iPad'?'Macintosh':device});
+      Object.defineProperty(navigator,'platform',{value:device==='iPad'?'MacIntel':device});
+      Object.defineProperty(navigator,'maxTouchPoints',{value:5});
+      window.calls=[];
+      DeviceMotionEvent.requestPermission=async()=>'granted';
+      screen.orientation.unlock=()=>calls.push('unlock');
+      screen.orientation.lock=device==='iPhone' ? undefined : async mode=>{
+        calls.push(mode);
+        throw new DOMException('Denied','SecurityError');
+      };
+    },device);
+    await p.goto(preview);
+    const control=p.locator('#motion');
+    const sample=()=>p.evaluate(()=>dispatchEvent(new DeviceMotionEvent('devicemotion',{
+      accelerationIncludingGravity:{x:0,y:9.81,z:0},acceleration:{x:0,y:0,z:0}
+    })));
+    const log=()=>p.evaluate(()=>calls);
+    const box=await control.boundingBox();
+    await control.tap();
+    assert.equal(await control.innerText(),'等待感應中…');
+    await sample();
+    assert.equal(await control.getAttribute('data-state'),'active');
+    assert.equal(await control.innerText(),device==='Android' ?
+      '請先直立拿好，關閉螢幕自動旋轉。' : '請先直立拿好，在控制中心鎖定直向。');
+    assert.deepEqual(await log(),device==='iPhone'?[]:['portrait-primary']);
+    assert.deepEqual(await control.boundingBox(),box);
+    assert.ok(await p.locator('#cup').isDisabled());
+    if (device==='iPhone') {
+      await p.waitForTimeout(3200);
+      await sample();
+      assert.match(await control.innerText(),/控制中心/);
+      await p.waitForFunction(()=>motion.textContent===labels.active);
+      assert.deepEqual(await control.boundingBox(),box);
+      await p.tap('#help');
+      assert.match(await p.locator('[data-text="lockGuide"]').innerText(),/控制中心.*Android.*快速設定/);
+      await p.tap('#close');
+      await p.waitForFunction(()=>motionState==='waiting');
+      await sample();
+      assert.equal(await control.innerText(),'感應已啟用');
+    }
+    await control.tap();
+    assert.equal(await control.getAttribute('data-state'),'enable');
+    assert.ok(await p.locator('#cup').isEnabled());
+
+    if (device==='Android') {
+      await p.evaluate(()=>{
+        window.calls=[];
+        screen.orientation.lock=async mode=>{calls.push(mode)};
+        window.hiddenForTest=value=>{
+          Object.defineProperty(document,'hidden',{configurable:true,value});
+          document.dispatchEvent(new Event('visibilitychange'));
+        };
+      });
+      await control.tap();
+      await sample();
+      assert.equal(await control.innerText(),'感應已啟用');
+      await p.evaluate(()=>hiddenForTest(true));
+      assert.deepEqual(await log(),['portrait-primary','unlock']);
+      await p.evaluate(()=>hiddenForTest(false));
+      await sample();
+      await control.tap();
+      assert.deepEqual(await log(),['portrait-primary','unlock','portrait-primary','unlock']);
+
+      await p.evaluate(()=>{
+        window.calls=[];
+        screen.orientation.lock=()=>new Promise(resolve=>{window.grant=resolve});
+      });
+      await control.tap();
+      await sample();
+      await control.tap();
+      await p.evaluate(()=>grant());
+      assert.deepEqual(await log(),['unlock']);
+      await control.tap();
+      await sample();
+      await control.tap();
+      await p.evaluate(()=>{screen.orientation.lock=async mode=>{calls.push(mode)}});
+      await control.tap();
+      await sample();
+      await p.evaluate(()=>grant());
+      assert.deepEqual(await log(),['unlock','portrait-primary']);
+      await p.waitForFunction(()=>motionState==='retry');
+      assert.deepEqual(await log(),['unlock','portrait-primary','unlock']);
+      assert.equal(await p.evaluate(()=>document.fullscreenElement),null);
+      await p.evaluate(()=>{DeviceMotionEvent.requestPermission=async()=>'denied'});
+      await control.tap();
+      assert.equal(await control.getAttribute('data-state'),'denied');
+      assert.deepEqual(await log(),['unlock','portrait-primary','unlock']);
+    }
+    assert.deepEqual(errors,[]);
+    await p.close();
+  }
+  console.log('Portrait lock, platform hints, timeout, release, stale grants and foreground recovery passed');
+}
+
 const browser=await chromium.launch({channel:'msedge'});
 try {
   const errors=[];
   const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844},locale:'zh-TW'});
+  await testPortrait(context);
   const page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(8500);
@@ -61,6 +165,12 @@ try {
             if (motion.scrollWidth>motion.clientWidth+1 || motion.scrollHeight>motion.clientHeight+1 ||
                 box.y!==initial.y || !motion.textContent.trim() || motion.hidden)
               problems.push([code,state,box.y,box.width,motion.scrollWidth,motion.scrollHeight]);
+          }
+          for (const key of ['lockApple','lockAndroid']) {
+            motion.querySelector('span').textContent=labels[key];
+            const box=motion.getBoundingClientRect();
+            if (motion.scrollHeight>motion.clientHeight+1 || motion.scrollWidth>motion.clientWidth+1 ||
+                box.x!==initial.x || box.y!==initial.y) problems.push([code,key,motion.scrollHeight]);
           }
           motionState='enable';
           refresh();
