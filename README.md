@@ -1,6 +1,6 @@
 # Dice Cup
 
-[Open Dice Cup](https://peterkuo.github.io/dice/) · [Browse published apps](https://peterkuo.github.io/apps/)
+[Open Dice Cup](https://peterkuo.github.io/dice/) · [Browse published apps](https://peterkuo.github.io/webApps/)
 
 A 3D dice cup for iPhone, iPad, Android phones and tablets, and desktop browsers. Shake to roll one to six dice, then lower your screen to see the result.
 
