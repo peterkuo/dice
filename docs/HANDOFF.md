@@ -1,5 +1,9 @@
 # webDice 接手紀錄
 
+## v011 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v008 正式站瀏覽統計
 
 - 使用 taione 的 GoatCounter，限定正式站 /webDice/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
@@ -35,7 +39,7 @@
 - 本版選擇骰寶式透明圓頂、金屬圓座與綠絨盤面，預設 3 顆，範圍 1–6。開啟感應後在頁面前景處理裝置動作。設定內調整顆數、音效和語言。感應啟用時禁點骰盅，以免誤觸重搖。無感應、拒絕授權、HTTP 區網或單檔受限時點盅擲骰，自動俯視。重搖前扶正。沒有計分歷史。
 - physics.js 使用本機 cannon.js，六面立方體、水平底面、24 段直壁與 5 層圓頂切平面，固定 120 Hz 步進。感測以三軸加速度、含重力讀值及可用的旋轉率估計。依第一次姿態判別符號，須以實機校正。程式推估直立靜止，不能辨認是否真的碰到桌面。
 - app.js 管理 ready、rolling、locked。停穩或達靜止等待上限後，保留最朝上的面，必要時平放並分開疊骰，空間解不收斂才退回預設布局。render.js 用同一組剛體四元數畫側面到俯視。手動擲骰由點盅給初速，感應擲骰不另抽點數。設計供休閒遊戲，未驗證機率分布。
-- locales.js 和 tools/directory-names.json 覆蓋 18 語系。僅 webDice.language、webDice.dice、webDice.sound 存在 localStorage。site.js 和 sw.js 保留手動更新，搖動、結果或感應啟用時不立即重載。離線 HTML 不連網，含引擎及 MIT 全文，見 RIGHTS.md。
+- locales.js 和 tools/directory-names.json 覆蓋 18 語系。僅 webDice.language、webDice.dice、webDice.sound 存在 localStorage。一般分頁開啟或重載時自動查版，安裝版由問號手動更新，搖動、結果或感應啟用時不立即重載。離線 HTML 不連網，含引擎及 MIT 全文，見 RIGHTS.md。
 
 ## 機身方向與搖動感應
 
