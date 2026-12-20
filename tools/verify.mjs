@@ -310,7 +310,7 @@ test('browser build contains local physics and the complete dependency notice',(
 });
 
 test('Pages links and sitemap cover the default and all 18 languages',()=>{
-  const url='https://peterkuo.github.io/webDice/';
+  const url='https://peterkuo.github.io/dice/';
   const html=read('index.html');
   assert.ok(html.includes('rel="canonical" href="'+url+'"'));
   const links=[...html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
@@ -436,7 +436,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webDice/';
+  const entry = 'https://peterkuo.github.io/dice/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -461,13 +461,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webDice/');
-    assert.equal(u.searchParams.get('t'),'webDice');
+    assert.equal(u.searchParams.get('p'),'/dice/');
+    assert.equal(u.searchParams.get('t'),'dice');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webDice/index.html','http://localhost/webDice/',
-    'https://example.org/webDice/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///dice/index.html','http://localhost/dice/',
+    'https://example.org/dice/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);

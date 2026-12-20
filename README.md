@@ -1,18 +1,18 @@
-# webDice
+# Dice Cup
 
-[Open webDice](https://peterkuo.github.io/webDice/) · [Browse published apps](https://peterkuo.github.io/webApps/)
+[Open Dice Cup](https://peterkuo.github.io/dice/) · [Browse published apps](https://peterkuo.github.io/apps/)
 
 A 3D dice cup for iPhone, iPad, Android phones and tablets, and desktop browsers. Shake to roll one to six dice, then lower your screen to see the result.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webDice/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/dice/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Roll
 
 - Open **Settings** (gear) to choose one to six dice, sound and language. The default is three dice.
 - On a compatible phone or tablet, tap **Enable motion** below the cup and allow access. Green means the app is receiving motion data. Tap the green indicator to turn motion off.
-- When you enable motion, webDice requests portrait lock without entering full screen. If the browser cannot lock the screen, the indicator briefly shows a tip once motion data arrives. You can keep rolling. Open **?** to read the instructions again.
+- When you enable motion, dice requests portrait lock without entering full screen. If the browser cannot lock the screen, the indicator briefly shows a tip once motion data arrives. You can keep rolling. Open **?** to read the instructions again.
 - If the display rotates, hold the device upright. On iPhone or iPad, turn on Rotation Lock in Control Center. On Android, turn off Auto-rotate in Quick Settings. The app releases its own lock when you turn off motion, lose the signal or leave the app. It cannot change your system setting.
 - Hold securely and shake gently. The cup stays aligned with the device. The dice can strike the side wall or the rounded dome. Turning the device sideways keeps the side view.
 - Stand the device on its bottom edge and hold it upright until the dice settle. Slowly lower it screen up to see the pips. The view changes while the faces stay fixed. Return upright to shake again. Tapping the cup is disabled during motion play.

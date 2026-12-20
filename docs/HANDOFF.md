@@ -67,3 +67,7 @@
 - 已登記共用 webApps.html。發布後用共用清單的 --refresh 核對 Local 與 Pages 版號和內容。區網 HTTP 入口只支援點擊，手機搖動請從正式 HTTPS 入口開始。公開 [webApps](https://peterkuo.github.io/webApps/) 清單由發布工具在 Pages 部署驗證後同步。重試前核對 git rev-parse HEAD、git ls-remote origin refs/heads/main、線上 version.js、首頁及公開清單唯一列。
 - 待 HTTPS 實機測 iPhone、iPad Safari、Android 手機與平板 Chrome，含裝置音量、靜音鍵、切換 App 復原、主畫面、權限、重力方向、輕搖靈敏度、旋轉鎖定、放倒過程、防誤觸、工具列伸縮、頂端清晰度、效能、離線冷開及手動升版。Mac 快捷鍵、各語系母語校對待測。
 - 發布工具為 node tools/publish.mjs，v001 已推送並啟用 HTTPS Pages。首次同步目錄時，範本的工具路徑多往上一層。本專案已改由 tools/publish.mjs 往上兩層尋找相鄰的 webapp-kit，請保留這項修正。共用範本未改動。英文 README、canonical、19 個語言入口與 sitemap.xml 已備妥。未設定 GoatCounter 或 Google 驗證，未確認索引。商標初查見 RIGHTS.md。
+
+## v012 · 直接更名
+
+- webDice 移至 [dice](https://peterkuo.github.io/dice/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。
