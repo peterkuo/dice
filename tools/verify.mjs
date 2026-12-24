@@ -38,9 +38,17 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const moreAppsRe = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]+<\/a>/g;
+  assert.equal((html.match(moreAppsRe) || []).length, 1, 'Expected one R042 directory link in offline HTML');
+  assert.doesNotMatch(html.replace(moreAppsRe, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+  assert.match(read('index.html'), /<span class="version-wrap" dir="ltr"><small id="version"><\/small><span class="byline"> by TaiOne<\/span><\/span>/);
+  assert.match(read('style.css'), /\.version-wrap\s*\{[^}]*user-select\s*:\s*text/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel?.includes('TaiOne') && t.moreAppsLabel !== t.moreApps, lang + ' moreAppsLabel');
+  }
 });
 
 test('keyboard shortcuts trigger the download link', () => {

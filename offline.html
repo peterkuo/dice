@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#0b211c">
-  <meta name="description" content="webDice — a 3D dice cup. Shake your phone or tablet, stand it upright, then tilt it flat to see your roll.">
+  <meta name="description" content="Dice Cup — a 3D dice cup. Shake your phone or tablet, stand it upright, then tilt it flat to see your roll.">
   <title>Dice Cup · 3D dice cup</title>
   <meta name="apple-mobile-web-app-title" content="Dice Cup">
   <meta name="application-name" content="Dice Cup">
@@ -68,7 +68,8 @@ header {justify-content:flex-start;margin:0 -8px 0 0;position:relative}
   pointer-events:none;box-shadow:0 3px 14px #0004;overflow-wrap:anywhere}
 #listen {color:var(--gold);text-decoration:underline;text-underline-offset:4px}
 strong {font:normal clamp(23px,3vw,30px)/1 Georgia,serif;letter-spacing:-.04em}
-header small {margin:5px auto 0 9px;color:#a8bcb2;font:12px/1 system-ui;font-variant-numeric:tabular-nums}
+.version-wrap {margin:5px auto 0 9px;color:#a8bcb2;font:12px/1 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text;-webkit-user-select:text;cursor:text}
+.byline {color:#94aba0}
 svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mark {color:var(--gold);width:29px;height:29px;margin-inline-end:9px}
 button,select,.icon,#offline {min-width:44px;min-height:44px;cursor:pointer;touch-action:manipulation}
@@ -115,13 +116,15 @@ p {margin-top:.25rem;color:#d0dcd3}
 #offline,#update {display:block;margin-block:1rem;text-align:center;background:#24463c;border-radius:12px;padding:10px;width:100%}
 #update[hidden] {display:none}
 footer {border-top:1px solid #ffffff30;margin-top:1.5rem;padding-top:1rem;font-size:.92rem}
+footer a {display:inline-flex;align-items:center;min-height:44px}
+#moreApps {display:flex;width:fit-content;max-width:100%;margin-top:.25rem;margin-inline-end:0;text-decoration:underline;text-underline-offset:4px}
 a,summary {color:var(--gold);cursor:pointer;margin-inline-end:10px}
 pre {white-space:pre-wrap;overflow-wrap:anywhere}
 [hidden] {display:none}
 @media(max-width:365px),(max-height:365px) {
   .mark {width:23px;margin-inline-end:6px}
   strong {font-size:20px}
-  header small {margin-inline-start:5px}
+  .version-wrap {margin-inline-start:5px}
 }
 @media(max-width:315px),(max-height:315px) {
   .mark {display:none}
@@ -158,7 +161,7 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
           <circle cx="25.5" cy="14" r="1.4"/><circle cx="22.5" cy="19" r="1.4"/><circle cx="19.5" cy="24" r="1.4"/>
         </g>
       </svg>
-      <strong>Dice Cup</strong><small id="version"></small>
+      <strong>Dice Cup</strong><span class="version-wrap" dir="ltr"><small id="version"></small><span class="byline"> by TaiOne</span></span>
       <button class="icon" id="sound" aria-label="Sound" aria-pressed="true" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -259,11 +262,12 @@ SOFTWARE.</pre></details>
  * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 </pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
     </div>
   </dialog>
 <script>
-const RELEASE = 'v013';
+const RELEASE = 'v014';
 </script>
 <script>
 'use strict';
@@ -1245,6 +1249,27 @@ for (const [code, labels] of Object.entries({
     "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
+})) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": {"moreApps": "View more apps by TaiOne ↗", "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)"},
+  "zh-TW": {"moreApps": "查看 TaiOne 的其他應用程式 ↗", "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"},
+  "zh-CN": {"moreApps": "查看 TaiOne 的其他应用 ↗", "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）"},
+  "ja": {"moreApps": "TaiOne の他のアプリを見る ↗", "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）"},
+  "ko": {"moreApps": "TaiOne의 다른 앱 보기 ↗", "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열림)"},
+  "es": {"moreApps": "Ver más aplicaciones de TaiOne ↗", "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"},
+  "pt": {"moreApps": "Ver mais aplicativos de TaiOne ↗", "moreAppsLabel": "Ver mais aplicativos de TaiOne (abre em uma nova aba)"},
+  "fr": {"moreApps": "Voir d’autres applications de TaiOne ↗", "moreAppsLabel": "Voir d’autres applications de TaiOne (s’ouvre dans un nouvel onglet)"},
+  "de": {"moreApps": "Weitere Apps von TaiOne ansehen ↗", "moreAppsLabel": "Weitere Apps von TaiOne ansehen (wird in einem neuen Tab geöffnet)"},
+  "it": {"moreApps": "Altre app di TaiOne ↗", "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)"},
+  "ru": {"moreApps": "Другие приложения TaiOne ↗", "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"},
+  "tr": {"moreApps": "TaiOne’ın diğer uygulamaları ↗", "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"},
+  "ar": {"moreApps": "عرض تطبيقات TaiOne الأخرى ↗", "moreAppsLabel": "عرض تطبيقات TaiOne الأخرى (يفتح في علامة تبويب جديدة)"},
+  "hi": {"moreApps": "TaiOne के अन्य ऐप देखें ↗", "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"},
+  "bn": {"moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗", "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"},
+  "id": {"moreApps": "Lihat aplikasi lain dari TaiOne ↗", "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (terbuka di tab baru)"},
+  "vi": {"moreApps": "Xem thêm ứng dụng của TaiOne ↗", "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)"},
+  "th": {"moreApps": "ดูแอปอื่นของ TaiOne ↗", "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"}
 })) Object.assign(messages[code],labels);
 </script>
 <script>
@@ -15032,6 +15057,7 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','settings','close','add','subtract']) el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);

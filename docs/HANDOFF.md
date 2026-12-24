@@ -1,4 +1,25 @@
-# webDice 接手紀錄
+# dice（原 webDice）接手紀錄
+
+## v014 規範檢查、修補與發布收尾（2026-12-25）
+
+- **查核基準**：對照 `webapp-kit` 最新規範、`node tools/check.mjs dice`、`node tools/audit.mjs report dice` 與 `dispatch.mjs inbox dice`（無待領收件）。
+- **已實作與收尾（本輪準備提交並透過 `publish-app.mjs dice --publish` 發布 `v014`）**：
+  - 建立 [docs/KNOWLEDGE.md](KNOWLEDGE.md)（三層結構，記錄 `dice` 憲法原則、關鍵決策與踩坑）。
+  - 補齊 **R042**：頂部版號旁新增不可點擊、可選取複製之純文字署名 `v014 by TaiOne`（`.version-wrap`，`dir="ltr"`、`user-select: text`、`byline` 色 `#94aba0` 維持 AA 對比，窄螢幕 `320px` 單行不重疊）；「？」說明 `<footer>` 最底部新增原生外部連結 `#moreApps`（指向 `https://peterkuo.github.io/webApps/`，`target="_blank" rel="noopener noreferrer"`，18 語系翻譯與含另開分頁之 `aria-label`，觸控高 `44px`）。
+  - 更新 `index.html` `<meta name="description">` 殘留舊名 `webDice` → `Dice Cup`。
+  - 編版 `version.js` `v013` → `v014`（對應 `origin/main` 基準 `v013`），並執行 `node tools/offline.mjs` 同步重建 `offline.html`。
+  - 配合 R042 於離線檔與封存保留單一公開清單連結，調整 `tools/history.mjs` `fixedHTML()` 與 `tools/verify.mjs` **精準白名單**僅放行單一完全吻合之 `#moreApps` 標籤，其餘 `href`/`src` 維持嚴格阻擋。
+  - 已向共通規範立案兩項提案：`R054`（id 2726，R042 署名容器顯式啟用選字與 320px/390px 頁首零重疊驗收）與 `R055`（id 2727，App 更名後區分舊儲存鍵相容與新封存檔下載檔名）。
+- **測試方式與結果**：
+  - 本機測試指令：`node tools/offline.mjs`、`node --test tools/verify.mjs`、`node --test tools/history.test.mjs`、`node tools/preview.mjs 4901`。
+  - 驗證結果：靜態掃描通過（30 個 ID 無重複、無寫死根路徑、11 支 JS 語法全過）；`verify.mjs` 29/29 通過；`history.test.mjs` 4/4 通過；`fixedHTML()` 白名單負向測試通過；無頭 Microsoft Edge（`playwright-core`）15/15 通過（桌面 `1280x800`、手機 `390x844` `zh-TW`/`ar` RTL、超窄 `320x568` 無水平溢位與重疊、主按鍵可見、`.version-wrap` 可選字、`#moreApps` 翻譯與無障礙名稱正確、點盅擲骰與讀屏報點、`Ctrl+S` 下載、`localStorage` 重整還原、`#versions` 展開、`file://` 開啟 `offline.html` 正常且 0 `console.error` / `pageerror` / 失敗請求）。
+- **已知限制與下一步（待下次討論確認）**：
+  - **R053 分享按鈕位置**：目前無分享按鈕。建議歸類為「純個人即時工具」（主畫面刻意極簡且無可分享之單局戰績或帶參數設定），置於「？」說明頁頂端顯眼處，不增加主畫面按鈕。
+  - **R037 清單入口來源（`from=webApps`）**：`sw.js` 目前僅處理 `__launch=browser` / `__launch=installed`，尚未處理 `from=webApps`。
+  - **R034 說明重點加粗**：`locales.js` 內說明文字目前無 `<strong>` 標示關鍵動作與提醒。
+  - **R035 / R038（Siri 捷徑）**：目前 `audit.mjs` 顯示 `unknown (needs: siri)`，建議確認標記為不適用。
+  - **R045 / R054 / R055**：待共通規範定案同步範本；`tools/history.mjs` 新封存檔下載檔名 `webDice-<ver>.html` 是否更名（舊儲存鍵須保留相容）、`main` 其餘提示文字是否開放選字待確認。
+  - **待實機驗證**：iPhone / iPad Safari、Android 手機 / 平板 Chrome 之 HTTPS 實機感應、直向鎖定、工具列伸縮、頂部模糊度、音效音量與主畫面升級流程。
 
 ## v011 更新說明（R030）
 
