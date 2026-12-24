@@ -1,5 +1,17 @@
 # dice（原 webDice）接手紀錄
 
+## v015 專家修補：R037、R053、R034 與穩定性強化（2026-12-25，僅本機未提交）
+
+- **已實作項目（不影響既有核心操作與主畫面極簡設計）**：
+  - **R037 清單入口來源（`from=webApps`）**：`sw.js` 與 `site.js` 辨認 `?from=webApps`，即使從獨立安裝版公開目錄開啟也優先走 `browser` 快取、絕不改寫 `manual` 安裝快取，並在啟動後以 `history.replaceState` 自動清除 `from=webApps` 與 `__launch` 內部參數（保留 `?lang=`）。
+  - **R053 分享按鈕**：歸類為「純個人即時工具」，將 `#share` 置於「？」說明頁頂端（不增加主畫面按鈕）；優先使用原生 `navigator.share`，降級 `navigator.clipboard.writeText`，無法複製時顯示可選取之正式網址 `https://peterkuo.github.io/dice/`；18 語系補齊 `share` 與 `shareCopied`。
+  - **R034 使用說明重點加粗**：`app.js` 新增純 DOM 之 `setRichText()`（將 `**...**` 轉為 `<strong>`、零 `innerHTML`），於 18 語系 `lockGuide`（`iPhone`/`iPad`/`Android`）、`privacy`（`HTTPS`）及主要語系 `instructions` 標示關鍵動作。
+  - **穩定性與細節**：`sound.js` `stop()` 以 `try/catch` 保護 `source.stop()` 防舊瀏覽器 `InvalidStateError`；`tools/history.mjs` 新封存檔下載檔名對齊現行名稱 `dice-<ver>.html`（舊儲存鍵 `webDice.*` 與 `archive:webDice:*` 維持不變以保相容）。
+  - **編版與離線檔**：`version.js` 編為 `v015`，已執行 `node tools/offline.mjs` 重建 `offline.html`。
+- **驗證結果**：`node --test tools/verify.mjs` 31/31 通過（含 R037、R053、R034 單元測試）；無頭 Microsoft Edge 煙霧測試通過（`1280x800`、`390x844`、`320x568`、`?from=webApps&lang=zh-TW`、`#share` 原生分享與降級複製、R034 `<strong>` 渲染、擲骰與讀屏報點、`offline.html` `file://`、0 `console.error`/`pageerror`/失敗請求）。
+- **已決策不適用項目**：R035 / R038（Siri 捷徑）因 `dice` 為手持物理搖動工具、無文字或定時啟動參數，不適用。
+- **下一步**：確認「要不要 git & gh？」以提交並發布 `v015`（屆時一併補完 `webApps` 公開目錄同步）；實機待測項目同下方清單。
+
 ## v014 規範檢查、修補與發布收尾（2026-12-25）
 
 - **查核基準**：對照 `webapp-kit` 最新規範、`node tools/check.mjs dice`、`node tools/audit.mjs report dice` 與 `dispatch.mjs inbox dice`（無待領收件）。

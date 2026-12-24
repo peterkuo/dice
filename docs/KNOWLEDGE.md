@@ -5,10 +5,7 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- R053 分享按鈕位置待確認：目前無分享按鈕，建議歸類為純個人即時工具，置於「？」頂端不加主頁按鈕。
-- R037（`from=webApps` 清單入口來源）與 R034（「？」段落重點加粗）待確認是否排入下一輪。
-- `tools/history.mjs` 新封存檔下載檔名仍為 `webDice-<ver>.html`（舊儲存鍵 `archive:webDice:*` 與 `localStorage` `webDice.*` 須保留相容）。
-- R035 / R038（Siri 捷徑）適用性待確認（建議標記不適用）。
+- （目前無待裁決項目；R053、R037、R034、`history.mjs` 下載檔名與 R035/R038 不適用皆已於 `v015` 依專家授權定案實作，待 `v015` 提交發布）
 
 ## 🏛️ 第一層：憲法原則（不可動底線）
 
@@ -27,6 +24,7 @@
 - 2026-12-19｜直向鎖定策略｜獲准感應後嘗試 `screen.orientation.lock('portrait-primary')` 不進全螢幕；失敗或無 API 時於收到有效資料後在原 44px 感應列短暫提示一次（4.2 秒），另以 CSS 反向補償旋轉。
 - 2026-12-20｜更新與統計｜一般分頁自動查版（`browser` 快取）、獨立安裝版手動更新（`manual` 快取）；正式站限定 `/dice/` 使用 GoatCounter 固定路徑與標題，離線與預覽不計數。
 - 2026-12-25｜R042 署名與清單白名單｜頂部版號後採 `.version-wrap`（`dir="ltr"`、`user-select: text`）顯示 `v014 by TaiOne`；`offline.html` 與 `history.mjs` 精準白名單放行單一 `#moreApps` 公開清單連結，其餘 `href`/`src` 維持嚴格阻擋。已向共通規範提案 `R054`（R042 署名容器選字與窄螢幕驗收）與 `R055`（更名後區分舊儲存鍵與新封存檔下載檔名）。
+- 2026-12-25｜R037／R053／R034 與穩定性定案（v015）｜`sw.js`/`site.js` 支援 `?from=webApps` 強制走 `browser` 快取並清參數；分享鍵依純個人工具歸類置於「？」頂端（不加主頁鍵）；說明重點以純 DOM `setRichText()` 轉 `<strong>`（零 `innerHTML`）；`sound.js` `stop()` 防 `InvalidStateError`；Siri 捷徑（R035/R038）標記不適用。
 
 ### 踩坑與解法（防重踩）
 - `main` 設 `user-select: none` 會連帶讓頂部版號與 `by TaiOne` 無法選取複製｜`.version-wrap` 須明確設 `user-select: text; -webkit-user-select: text;`。

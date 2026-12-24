@@ -481,3 +481,61 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
 });
+
+test('R037 directory launches use browser cache without touching installed cache', async () => {
+  const scope = 'https://example.org/dice/';
+  const events = {}, state = { manual: 1, browser: 1 };
+  let online = 2, checks = 0;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const mode = key => key.split(':').at(-1);
+  const caches = {
+    open: async key => ({
+      match: async () => version(state[mode(key)]),
+      addAll: async () => { state[mode(key)] = online; }
+    }),
+    match: async (file, { cacheName }) => new Response('<head></head><script src="./app.js"></script>' + state[mode(cacheName)])
+  };
+  const self = { registration: { scope }, addEventListener(k, fn) { events[k] = fn; } };
+  runInNewContext(read('sw.js'), { self, caches, Request: class {}, Response, URL, setTimeout, clearTimeout,
+    fetch: async () => { checks++; return version(online); } });
+  let result;
+  events.fetch({ request: { url: scope + '?from=webApps&lang=zh-TW', mode: 'navigate', method: 'GET' }, respondWith(p) { result = p; } });
+  const html = await (await result).text();
+  assert.match(html, /__assets=browser.*2$/);
+  assert.match(html, /__fromWebApps=true/);
+  assert.equal(checks, 1);
+  assert.deepEqual(state, { manual: 1, browser: 2 });
+
+  // site.js treats from=webApps as browser mode even when standalone is true, and strips internal params.
+  let replaced = null;
+  const hint = { dataset: { text: 'browserUpdates' } };
+  const elements = { update: { hidden: false }, updateStatus: { dataset: {} } };
+  const document = { documentElement: { lang: 'en' }, visibilityState: 'visible',
+    getElementById: id => elements[id], querySelector: q => q === '[data-text="browserUpdates"]' ? hint : { open: false } };
+  const posted = [];
+  const active = { postMessage(msg) { posted.push(msg); } };
+  const navigator = { standalone: true, serviceWorker: { controller: null, register: async () => ({}), ready: Promise.resolve({ active }) } };
+  runInNewContext(read('site.js'), {
+    document, navigator, messages, RELEASE: 'v015', phase: 'ready', motionState: 'enable',
+    window: {}, URL, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
+    history: { state: null, replaceState: (_, __, u) => { replaced = u; } },
+    location: { protocol: 'https:', href: 'https://example.org/dice/?from=webApps&__launch=browser&lang=zh-TW', search: '?from=webApps&__launch=browser&lang=zh-TW' }
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(elements.update.hidden, true);
+  assert.equal(hint.dataset.text, 'browserUpdates');
+  assert.deepEqual(posted, ['prime-browser']);
+  assert.equal(replaced, 'https://example.org/dice/?lang=zh-TW');
+});
+
+test('R053 share button lives in Help and R034 emphasizes instructions safely without innerHTML', () => {
+  const html = read('index.html');
+  assert.match(html, /<div id="manual">[\s\S]*?id="share"[\s\S]*?data-text="instructions"/);
+  assert.doesNotMatch(html.split('</main>')[0], /id="share"/);
+  assert.doesNotMatch(read('app.js'), /\.innerHTML\b/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.share?.trim() && t.shareCopied?.trim(), lang + ' share');
+    assert.match(t.lockGuide, /\*\*(iPhone|iPad|Android)\*\*/, lang + ' lockGuide bold');
+    assert.match(t.privacy, /\*\*HTTPS\*\*/, lang + ' privacy bold');
+  }
+});

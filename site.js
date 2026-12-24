@@ -4,8 +4,19 @@ function canApplyUpdate() {
   return phase === 'ready' && !['waiting','active'].includes(motionState);
 }
 
-const installedMode = navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+const launchParams = new URLSearchParams(location.search);
+const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
+  launchParams.get('from') === 'webApps';
+if (location.protocol !== 'file:' && (launchParams.get('from') === 'webApps' || launchParams.has('__launch'))) {
+  try {
+    const cleanUrl = new URL(location.href);
+    if (cleanUrl.searchParams.get('from') === 'webApps') cleanUrl.searchParams.delete('from');
+    cleanUrl.searchParams.delete('__launch');
+    history.replaceState(history.state, '', cleanUrl.href);
+  } catch {}
+}
+const installedMode = !fromWebApps && (navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');

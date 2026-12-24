@@ -999,3 +999,39 @@ for (const [code,labels] of Object.entries({
   "vi": {"moreApps": "Xem thêm ứng dụng của TaiOne ↗", "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)"},
   "th": {"moreApps": "ดูแอปอื่นของ TaiOne ↗", "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"}
 })) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": {"share": "Share this app", "shareCopied": "Link copied."},
+  "zh-TW": {"share": "分享這個應用程式", "shareCopied": "已複製連結。"},
+  "zh-CN": {"share": "分享这个应用", "shareCopied": "已复制链接。"},
+  "ja": {"share": "このアプリを共有", "shareCopied": "リンクをコピーしました。"},
+  "ko": {"share": "이 앱 공유", "shareCopied": "링크를 복사했습니다."},
+  "es": {"share": "Compartir esta aplicación", "shareCopied": "Enlace copiado."},
+  "pt": {"share": "Compartilhar este aplicativo", "shareCopied": "Link copiado."},
+  "fr": {"share": "Partager cette application", "shareCopied": "Lien copié."},
+  "de": {"share": "Diese App teilen", "shareCopied": "Link kopiert."},
+  "it": {"share": "Condividi questa app", "shareCopied": "Link copiato."},
+  "ru": {"share": "Поделиться приложением", "shareCopied": "Ссылка скопирована."},
+  "tr": {"share": "Bu uygulamayı paylaş", "shareCopied": "Bağlantı kopyalandı."},
+  "ar": {"share": "مشاركة هذا التطبيق", "shareCopied": "تم نسخ الرابط."},
+  "hi": {"share": "इस ऐप को साझा करें", "shareCopied": "लिंक कॉपी हो गया।"},
+  "bn": {"share": "এই অ্যাপটি শেয়ার করুন", "shareCopied": "লিঙ্ক কপি হয়েছে।"},
+  "id": {"share": "Bagikan aplikasi ini", "shareCopied": "Tautan disalin."},
+  "vi": {"share": "Chia sẻ ứng dụng này", "shareCopied": "Đã sao chép liên kết."},
+  "th": {"share": "แชร์แอปนี้", "shareCopied": "คัดลอกลิงก์แล้ว"}
+})) Object.assign(messages[code],labels);
+
+// R034: emphasize key actions and platform cues across all 18 locales without altering meaning.
+for (const [code, t] of Object.entries(messages)) {
+  if (t.lockGuide) {
+    t.lockGuide = t.lockGuide.replace(/\b(iPhone|iPad|Android)\b/g, '**$1**');
+  }
+  if (t.privacy) {
+    t.privacy = t.privacy.replace(/\bHTTPS\b/g, '**HTTPS**');
+  }
+}
+messages.en.instructions = '**Shake gently.** Hold the bottom edge **upright** on the table until the dice stop. Lower the screen **face up** to read the pips. Turning sideways keeps the side view. Choose 1–6 dice in **Settings**.';
+messages['zh-TW'].instructions = '開啟感應後**輕搖**，讓手機底邊靠桌，扶著**直立停穩**。螢幕朝上**慢慢放平**，就能看骰面。側放時仍從側面看骰盅。可在**設定**中選擇 1 至 6 顆骰子。';
+messages['zh-CN'].instructions = '开启感应后**轻摇**，将手机底边靠在桌上，扶稳**直立**至骰子停下。屏幕朝上**慢慢放平**看骰面。侧放时保持侧视。在**设置**中选择 1 至 6 颗骰子。';
+messages.ja.instructions = '**軽く振り**、端末の下端を机に当てて**立てたまま静止**します。画面を上にして**ゆっくり寝かせる**と出目が見えます。横に傾けても視点は変わりません。**設定**で1～6個を選べます。';
+messages.ko.instructions = '**가볍게 흔들고** 기기 아래쪽을 탁자에 대고 **세워 멈추세요**. 화면이 위로 향하도록 **천천히 눕히면** 눈이 보입니다. 옆으로 기울이면 옆모습이 유지됩니다. **설정**에서 1~6개를 고르세요.';

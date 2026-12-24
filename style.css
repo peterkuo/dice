@@ -100,7 +100,12 @@ h2 {margin:0;font-size:1.3rem}
 h3 {margin-bottom:.25rem;font-size:1rem}
 p {margin-top:.25rem;color:#d0dcd3}
 #close {font-size:26px}
-#offline,#update {display:block;margin-block:1rem;text-align:center;background:#24463c;border-radius:12px;padding:10px;width:100%}
+#offline,#update,#share {display:block;margin-block:1rem;text-align:center;background:#24463c;border-radius:12px;padding:10px;width:100%}
+#share {margin-block:.25rem .75rem;color:var(--gold);font-weight:500}
+.share-bar {margin-bottom:.75rem}
+#shareStatus {display:block;font-size:.88rem;color:#a8bcb2;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+#shareStatus:empty {display:none}
+dialog strong {color:#f7f1e1;font-weight:600}
 #update[hidden] {display:none}
 footer {border-top:1px solid #ffffff30;margin-top:1.5rem;padding-top:1rem;font-size:.92rem}
 footer a {display:inline-flex;align-items:center;min-height:44px}

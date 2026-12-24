@@ -97,7 +97,9 @@ const DiceAudio = (() => {
     stop() {
       this.serial++;
       clearTimeout(this.timer);
-      for (const source of this.sources) source.stop();
+      for (const source of this.sources) {
+        try { source.stop(); } catch {}
+      }
       this.sources.clear();
     }
 

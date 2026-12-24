@@ -10,6 +10,21 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function setRichText(node, text) {
+  if (!text || !text.includes('**')) { node.textContent = text || ''; return; }
+  const parts = text.split(/\*\*([^*]+)\*\*/g);
+  const frag = document.createDocumentFragment();
+  parts.forEach((part, i) => {
+    if (!part) return;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      frag.append(strong);
+    } else frag.append(document.createTextNode(part));
+  });
+  node.replaceChildren(frag);
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   const t = messages[code];
@@ -22,7 +37,7 @@ function translate() {
   refresh();
   language.value = choice || 'auto';
   for (const id of ['language','help','settings','close','add','subtract']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
   el('moreApps')?.setAttribute('aria-label',t.moreAppsLabel);
 }
 language.onchange = () => {
@@ -44,11 +59,32 @@ function openPanel(settings) {
   el('guide').textContent=labels[el('guide').dataset.text];
   el('options').hidden=!settings;
   el('manual').hidden=settings;
+  if (!settings && el('shareStatus')) el('shareStatus').textContent='';
   dialog.showModal();
   dialog.scrollTop=0;
 }
 el('help').onclick=()=>openPanel(false);
 el('settings').onclick=()=>openPanel(true);
+const shareBtn = el('share');
+if (shareBtn) shareBtn.onclick = async () => {
+  const url = 'https://peterkuo.github.io/dice/';
+  const note = el('shareStatus');
+  if (note) note.textContent = '';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    if (note) note.textContent = labels.shareCopied;
+  } catch {
+    if (note) note.textContent = url;
+  }
+};
 
 const draw=makeRenderer(document.querySelector('canvas'));
 const sensor=new Dice.Sensor();
