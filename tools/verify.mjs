@@ -539,3 +539,27 @@ test('R053 share button lives in Help and R034 emphasizes instructions safely wi
     assert.match(t.privacy, /\*\*HTTPS\*\*/, lang + ' privacy bold');
   }
 });
+
+test('R2 baseline: Open Graph, design tokens, reduced motion, fatal handler, schemaVersion and ? shortcut', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  for (const prop of ['og:type', 'og:title', 'og:description', 'og:url', 'og:image']) {
+    assert.match(html, new RegExp('<meta property="' + prop + '" content="[^"]+"'));
+  }
+  assert.match(html, /<meta property="og:type" content="website">/);
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min: 44px']) {
+    assert.ok(css.includes(token), 'missing token ' + token);
+  }
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(html, /id="fatalNotice"[^>]*hidden/);
+  assert.match(html, /id="shareToast"/);
+  assert.match(js, /SCHEMA_VERSION\s*=\s*1/);
+  assert.match(js, /window\.addEventListener\('error'/);
+  assert.match(js, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(js, /event\.key !== '\?'/);
+  assert.match(js, /1800\)/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const k of ['fatalMsg', 'fatalReload', 'fatalReset']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+  }
+});

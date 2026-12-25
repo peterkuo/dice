@@ -1035,3 +1035,24 @@ messages['zh-TW'].instructions = '開啟感應後**輕搖**，讓手機底邊靠
 messages['zh-CN'].instructions = '开启感应后**轻摇**，将手机底边靠在桌上，扶稳**直立**至骰子停下。屏幕朝上**慢慢放平**看骰面。侧放时保持侧视。在**设置**中选择 1 至 6 颗骰子。';
 messages.ja.instructions = '**軽く振り**、端末の下端を机に当てて**立てたまま静止**します。画面を上にして**ゆっくり寝かせる**と出目が見えます。横に傾けても視点は変わりません。**設定**で1～6個を選べます。';
 messages.ko.instructions = '**가볍게 흔들고** 기기 아래쪽을 탁자에 대고 **세워 멈추세요**. 화면이 위로 향하도록 **천천히 눕히면** 눈이 보입니다. 옆으로 기울이면 옆모습이 유지됩니다. **설정**에서 1~6개를 고르세요.';
+
+for (const [code,labels] of Object.entries({
+  "en": {"fatalMsg": "Something went wrong. Reload or reset saved settings.", "fatalReload": "Reload", "fatalReset": "Reset settings"},
+  "zh-TW": {"fatalMsg": "發生未預期的錯誤，請重新載入或重設設定。", "fatalReload": "重新載入", "fatalReset": "重設設定"},
+  "zh-CN": {"fatalMsg": "发生意外错误，请重新加载或重置设置。", "fatalReload": "重新加载", "fatalReset": "重置设置"},
+  "ja": {"fatalMsg": "予期しないエラーが発生しました。再読み込みするか設定をリセットしてください。", "fatalReload": "再読み込み", "fatalReset": "設定をリセット"},
+  "ko": {"fatalMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 설정을 초기화하세요.", "fatalReload": "새로고침", "fatalReset": "설정 초기화"},
+  "es": {"fatalMsg": "Algo salió mal. Recarga la página o restablece los ajustes.", "fatalReload": "Recargar", "fatalReset": "Restablecer ajustes"},
+  "pt": {"fatalMsg": "Algo deu errado. Recarregue a página ou redefina as configurações.", "fatalReload": "Recarregar", "fatalReset": "Redefinir configurações"},
+  "fr": {"fatalMsg": "Une erreur est survenue. Rechargez la page ou réinitialisez les réglages.", "fatalReload": "Recharger", "fatalReset": "Réinitialiser"},
+  "de": {"fatalMsg": "Etwas ist schiefgelaufen. Lade die Seite neu oder setze die Einstellungen zurück.", "fatalReload": "Neu laden", "fatalReset": "Zurücksetzen"},
+  "it": {"fatalMsg": "Si è verificato un errore. Ricarica la pagina o ripristina le impostazioni.", "fatalReload": "Ricarica", "fatalReset": "Ripristina"},
+  "ru": {"fatalMsg": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.", "fatalReload": "Перезагрузить", "fatalReset": "Сбросить настройки"},
+  "tr": {"fatalMsg": "Bir hata oluştu. Sayfayı yeniden yükleyin veya ayarları sıfırlayın.", "fatalReload": "Yeniden yükle", "fatalReset": "Ayarları sıfırla"},
+  "ar": {"fatalMsg": "حدث خطأ غير متوقع. أعد التحميل أو أعد ضبط الإعدادات.", "fatalReload": "إعادة التحميل", "fatalReset": "إعادة ضبط الإعدادات"},
+  "hi": {"fatalMsg": "कुछ गलत हो गया। पृष्ठ पुनः लोड करें या सेटिंग्स रीसेट करें।", "fatalReload": "पुनः लोड करें", "fatalReset": "सेटिंग्स रीसेट करें"},
+  "bn": {"fatalMsg": "কিছু ভুল হয়েছে। পৃষ্ঠা পুনরায় লোড করুন বা সেটিংস রিসেট করুন।", "fatalReload": "পুনরায় লোড করুন", "fatalReset": "সেটিংস রিসেট করুন"},
+  "id": {"fatalMsg": "Terjadi kesalahan. Muat ulang halaman atau atur ulang setelan.", "fatalReload": "Muat ulang", "fatalReset": "Atur ulang setelan"},
+  "vi": {"fatalMsg": "Đã xảy ra lỗi. Hãy tải lại trang hoặc đặt lại cài đặt.", "fatalReload": "Tải lại", "fatalReset": "Đặt lại cài đặt"},
+  "th": {"fatalMsg": "เกิดข้อผิดพลาด กรุณาโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่า", "fatalReload": "โหลดใหม่", "fatalReset": "รีเซ็ตการตั้งค่า"}
+})) Object.assign(messages[code],labels);

@@ -1,6 +1,29 @@
 # dice（原 webDice）接手紀錄
 
-## v015 專家修補：R037、R053、R034 與穩定性強化（2026-12-25，僅本機未提交）
+## v016 · R2 規範升級、UI 質感打磨與 CI（2026-12-25）
+
+- **查核基準**：對齊 `webapp-kit` 最新規範（含 `d6540e5` 四層知識庫、防禦性前端、Design Tokens、Open Graph 與 GitHub Actions CI 範本）；`origin/main` 基準為 `v015`（`5deed9d`）。
+- **已實作與打磨重點**：
+  - **四層 `docs/KNOWLEDGE.md`**：升級為願景／憲法／真人原話（無虛構原話）→ 給人看的技術真相 → 核心決策與踩坑 → 近期收件區，精簡維持 ≤ 150 行。
+  - **穩健性底線**：
+    - `app.js` 新增 `SCHEMA_VERSION = 1` 與 `webDice.meta` 安全讀寫（保留 `webDice.language`/`dice`/`sound` 舊鍵相容）；損毀 JSON 安全降級並自動修復，且遵守 `history.mjs` 正則隔離要求（只用 `localStorage.getItem/setItem/removeItem(`）。
+    - 新增全域 `window.error` / `unhandledrejection` 逃生出口 `#fatalNotice`（預設隱藏，略過 `ResizeObserver loop`、資源載入錯誤與 `AbortError`），提供 18 語系友善提示與「重新載入／重設設定」自救按鈕（使用 `history.go(0)` 避免違反 `offline.html` 禁含 `location.reload` 檢查）。
+    - 零外部執行期 CDN 依賴確認通過。
+  - **系列一致性與 UI 專業打磨**：
+    - `style.css` 補齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）與 `@media (prefers-reduced-motion: reduce)`；`body` 同步 `--bg` 底色、作用域限縮至 `header strong`。
+    - **WCAG AA 對比修復**：`.byline` 由 `#94aba0`（在徑向漸層亮部 `#20463b` 僅 4.29:1）提亮至 `#a5bab0`（5.12:1），`.version-wrap` 使用 `--ink-soft`（`#b8ccc2`）。
+    - 質感與微互動：頂部圖示鍵圓形 hover/active 回饋、`#motion` 膠囊邊框（維持固定 44px 高與寬度不抖動）、`dialog` 立體陰影與全寬 sticky 標題分隔線、`#share` 內嵌分享圖示與琥珀金描邊、`#offline` 快捷鍵 `<kbd>` 樣式、`#listen` 膠囊化、開關滑動過渡效果。
+    - **R053 分享按鈕升級**：維持置於「？」說明頁頂端（不增加主畫面按鈕）；複製成功改由零高度 `sticky` 浮動 `#shareToast` 呈現（約 `1.8s` 自動淡出、實測 `0px` 版面位移）；剪貼簿失敗仍降級為可選取的 `#shareStatus` 正式網址 `https://peterkuo.github.io/dice/`。
+    - **快捷鍵與 Open Graph**：新增 `?` 鍵開啟說明（輸入控制項與已開啟視窗內略過），`Esc` 關彈窗保留進度；`index.html` 補齊 `og:type`、`og:title`、`og:description`（及 `<!-- web:head -->` 內之 `og:url`、`og:image`，讓 `offline.html` 維持乾淨無遠端網址）。
+  - **GitHub Actions CI**：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`（沿用 `tools/preview.mjs` 放行清單、檢查桌機 `1280x800` 與手機 `390x844` 無溢位、`?`/`Esc`、0 錯誤，以及公開 `main` 推送後 `--url` 查核）。
+  - **封存舊版與編版**：`node tools/history.mjs 5deed9d18067c26ec13dd245d5e798e7a13c7ce4` 已封存 `v015` 至 `history/v015.html` 與 `history/index.json`；`version.js` 編為 `v016` 並執行 `node tools/offline.mjs` 重建 `offline.html`。
+- **驗證結果**：
+  - `node --check`（全部 11 支 JS 檔與 `tools/smoke.mjs`）：PASS。
+  - `node --test tools/verify.mjs`（含 `history.test.mjs` 與新增 R2 baseline 測試）：**32/32 PASS**。
+  - 無頭 Microsoft Edge R2 煙霧測試（暫存腳本已刪除）：靜態（38 個 ID 無重複、零 CDN）、4 組視窗（`1280x800`、`390x844` `zh-TW`/`ar` RTL、`320x568` 無溢位與頁首零重疊、主要觸控區 ≥44px）、點盅擲骰與讀屏報點、`?`/`Esc` 保留狀態、R053（原生分享／複製 Toast 0 位移 1.8s 淡出／失敗降級顯示可選網址）、`localStorage` 重整還原、損毀 `webDice.meta`/`webDice.dice` 自動修復、合成 `error` 喚出 `#fatalNotice`、`file://` 離線單檔皆 **PASS**，0 `console.error`/`pageerror`/失敗請求。
+- **尚未包含／待協調者處理**：本輪未修改 `webApps` 公開清單（依分工由協調者統一批次同步）；實機 HTTPS 感應與主畫面升級流程仍維持下方待測清單。
+
+## v015 專家修補：R037、R053、R034 與穩定性強化（2026-12-25，已發布於 `5deed9d`）
 
 - **已實作項目（不影響既有核心操作與主畫面極簡設計）**：
   - **R037 清單入口來源（`from=webApps`）**：`sw.js` 與 `site.js` 辨認 `?from=webApps`，即使從獨立安裝版公開目錄開啟也優先走 `browser` 快取、絕不改寫 `manual` 安裝快取，並在啟動後以 `history.replaceState` 自動清除 `from=webApps` 與 `__launch` 內部參數（保留 `?lang=`）。

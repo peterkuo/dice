@@ -1,7 +1,56 @@
 'use strict';
 
 const el = id => document.getElementById(id);
+const SCHEMA_VERSION = 1;
 const storageKey = 'webDice.language';
+function readMeta() {
+  try {
+    const raw = localStorage.getItem('webDice.meta');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && Number.isInteger(parsed.schemaVersion) && parsed.schemaVersion >= 1) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+if (readMeta()?.schemaVersion !== SCHEMA_VERSION) {
+  try { localStorage.setItem('webDice.meta', JSON.stringify({ schemaVersion: SCHEMA_VERSION })); } catch {}
+}
+
+let fatalShown = false;
+let labels;
+function showFatal() {
+  if (fatalShown) return;
+  const box = el('fatalNotice');
+  if (!box) return;
+  fatalShown = true;
+  if (labels?.fatalMsg) {
+    if (el('fatalText')) el('fatalText').textContent = labels.fatalMsg;
+    if (el('fatalReload')) el('fatalReload').textContent = labels.fatalReload;
+    if (el('fatalReset')) el('fatalReset').textContent = labels.fatalReset;
+  }
+  box.hidden = false;
+}
+el('fatalReload')?.addEventListener('click', () => history.go(0));
+el('fatalReset')?.addEventListener('click', () => {
+  try { localStorage.removeItem('webDice.language'); } catch {}
+  try { localStorage.removeItem('webDice.dice'); } catch {}
+  try { localStorage.removeItem('webDice.sound'); } catch {}
+  try { localStorage.removeItem('webDice.meta'); } catch {}
+  history.go(0);
+});
+window.addEventListener('error', event => {
+  if (event.target && event.target !== window) return;
+  const msg = String(event.message || '');
+  if (/ResizeObserver loop/i.test(msg)) return;
+  showFatal();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (event.reason?.name === 'AbortError') return;
+  showFatal();
+});
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
@@ -54,22 +103,50 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+function clearShareFeedback() {
+  clearTimeout(shareToastTimer);
+  shareToastTimer = undefined;
+  const toast = el('shareToast');
+  if (toast) toast.classList.remove('show');
+  const note = el('shareStatus');
+  if (note) { note.textContent = ''; note.hidden = true; }
+}
 function openPanel(settings) {
   el('guide').dataset.text=settings ? 'settings' : 'help';
   el('guide').textContent=labels[el('guide').dataset.text];
   el('options').hidden=!settings;
   el('manual').hidden=settings;
-  if (!settings && el('shareStatus')) el('shareStatus').textContent='';
+  if (!settings) clearShareFeedback();
   dialog.showModal();
   dialog.scrollTop=0;
 }
 el('help').onclick=()=>openPanel(false);
 el('settings').onclick=()=>openPanel(true);
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+      event.key !== '?' || dialog.open) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(event.target?.tagName || '')) return;
+  event.preventDefault();
+  openPanel(false);
+});
+let shareToastTimer;
+function showShareToast(message) {
+  const toast = el('shareToast');
+  const pill = toast?.querySelector('span');
+  if (!toast || !pill) return;
+  clearTimeout(shareToastTimer);
+  pill.textContent = message;
+  toast.classList.add('show');
+  shareToastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    shareToastTimer = undefined;
+  }, 1800);
+}
 const shareBtn = el('share');
 if (shareBtn) shareBtn.onclick = async () => {
   const url = 'https://peterkuo.github.io/dice/';
   const note = el('shareStatus');
-  if (note) note.textContent = '';
+  if (note) { note.textContent = ''; note.hidden = true; }
   if (navigator.share) {
     try {
       await navigator.share({ title: document.title, url });
@@ -80,9 +157,9 @@ if (shareBtn) shareBtn.onclick = async () => {
   }
   try {
     await navigator.clipboard.writeText(url);
-    if (note) note.textContent = labels.shareCopied;
+    showShareToast(labels.shareCopied);
   } catch {
-    if (note) note.textContent = url;
+    if (note) { note.textContent = url; note.hidden = false; }
   }
 };
 
@@ -208,7 +285,7 @@ function impact(kind,speed,x) {
   if (!dialog.open) audio.hit(kind,speed,x,hitDelay);
 }
 let cup=new Dice.Cup(total,impact);
-let labels, phase='ready';
+let phase='ready';
 let view=0, target=0, lastFrame=0, frame=0, remainder=0;
 let drive, lastForce=0, uprightSince=null, restingSince=null, manual=false, seen=false, protectedUntil=0;
 
@@ -404,6 +481,7 @@ function resumeMotion() {
   }
 }
 dialog.addEventListener('close',()=>{
+  clearShareFeedback();
   audio.stop();
   if (motionState!=='waiting') resumeMotion();
   else if (subscribed) watchSignal();

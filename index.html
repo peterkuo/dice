@@ -6,11 +6,16 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#0b211c">
   <meta name="description" content="Dice Cup — a 3D dice cup. Shake your phone or tablet, stand it upright, then tilt it flat to see your roll.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dice Cup · 3D dice cup">
+  <meta property="og:description" content="A 3D dice cup. Shake your phone or tablet, stand it upright, then tilt it flat to see your roll.">
   <title>Dice Cup · 3D dice cup</title>
   <meta name="apple-mobile-web-app-title" content="Dice Cup">
   <meta name="application-name" content="Dice Cup">
   <!-- web:head -->
   <link rel="canonical" href="https://peterkuo.github.io/dice/">
+  <meta property="og:url" content="https://peterkuo.github.io/dice/">
+  <meta property="og:image" content="https://peterkuo.github.io/dice/icons/app-512.png">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/dice/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/dice/?lang=en">
   <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/dice/?lang=zh-TW">
@@ -105,8 +110,11 @@
     </div>
     <div id="manual">
     <div class="share-bar">
-      <button id="share" type="button" data-text="share">Share</button>
-      <span id="shareStatus" role="status"></span>
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+        <span data-text="share">Share this app</span>
+      </button>
+      <span id="shareStatus" role="status" hidden></span>
     </div>
     <p data-text="instructions"></p>
     <p data-text="lockGuide"></p>
@@ -143,6 +151,14 @@
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
     </div>
+    <div id="shareToast" aria-live="polite" role="status"><span></span></div>
   </dialog>
+  <div id="fatalNotice" role="alert" hidden>
+    <p id="fatalText" data-text="fatalMsg">Something went wrong. Reload or reset saved settings.</p>
+    <div class="fatal-actions">
+      <button id="fatalReload" type="button" data-text="fatalReload">Reload</button>
+      <button id="fatalReset" type="button" data-text="fatalReset">Reset settings</button>
+    </div>
+  </div>
 </body>
 </html>
