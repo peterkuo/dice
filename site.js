@@ -38,6 +38,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
     hint.textContent = messages[document.documentElement.lang].updates;
+    document.getElementById('offlineTools')?.setAttribute('open', '');
   }
   button.hidden = !installedMode;
   button.onclick = async () => {
@@ -99,27 +100,37 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   if (typeof window === 'undefined' || location.origin !== 'https://peterkuo.github.io' ||
       !['/dice/', '/dice/index.html'].includes(location.pathname)) return;
   const labels = {
-    en: 'Online page views only', 'zh-TW': '只統計線上頁面瀏覽', 'zh-CN': '仅统计在线页面浏览',
-    ja: 'オンラインのページ閲覧のみ', ko: '온라인 페이지 조회만 집계',
-    es: 'Solo visitas en línea', pt: 'Apenas visitas online', fr: 'Consultations en ligne uniquement',
-    de: 'Nur Online-Seitenaufrufe', it: 'Solo visualizzazioni online', ru: 'Только просмотры онлайн',
-    tr: 'Yalnızca çevrimiçi sayfa görüntülemeleri', ar: 'مشاهدات الصفحة عبر الإنترنت فقط',
-    hi: 'केवल ऑनलाइन पेज व्यू', bn: 'শুধু অনলাইন পৃষ্ঠা দর্শন',
-    id: 'Hanya kunjungan halaman daring', vi: 'Chỉ đếm lượt xem trực tuyến', th: 'นับเฉพาะการเข้าชมหน้าออนไลน์'
+    en: 'Anonymous online page views only — no actions or personal data are recorded.',
+    'zh-TW': '僅匿名統計線上造訪次數，不記錄操作與個人資料。',
+    'zh-CN': '仅匿名统计在线访问次数，不记录操作与个人数据。',
+    ja: 'オンラインの閲覧回数のみを匿名集計し、操作や個人データは記録しません。',
+    ko: '온라인 페이지 조회수만 익명으로 집계하며 조작이나 개인 데이터는 기록하지 않습니다.',
+    es: 'Solo se cuentan visitas en línea de forma anónima, sin registrar acciones ni datos personales.',
+    pt: 'Apenas visitas online anônimas são contadas, sem registrar ações ou dados pessoais.',
+    fr: 'Seules les visites en ligne sont comptées de manière anonyme, sans enregistrer vos actions ni vos données.',
+    de: 'Es werden nur anonyme Online-Seitenaufrufe gezählt, keine Eingaben oder persönlichen Daten.',
+    it: 'Vengono contate solo visite online anonime, senza registrare azioni o dati personali.',
+    ru: 'Считаются только анонимные онлайн-просмотры без записи действий и личных данных.',
+    tr: 'Yalnızca anonim çevrimiçi sayfa görüntülemeleri sayılır; işlem veya kişisel veri kaydedilmez.',
+    ar: 'تُحتسب مشاهدات الصفحة عبر الإنترنت بشكل مجهول فقط دون تسجيل أي إجراءات أو بيانات شخصية.',
+    hi: 'केवल अनाम ऑनलाइन पेज व्यू गिने जाते हैं, कोई क्रिया या व्यक्तिगत डेटा सहेजा नहीं जाता।',
+    bn: 'শুধুমাত্র বেনামী অনলাইন পৃষ্ঠা দর্শন গণনা করা হয়, কোনো কার্যক্রম বা ব্যক্তিগত তথ্য সংরক্ষণ করা হয় না।',
+    id: 'Hanya kunjungan halaman daring anonim yang dihitung, tanpa mencatat tindakan atau data pribadi.',
+    vi: 'Chỉ đếm lượt xem trực tuyến ẩn danh, không ghi lại thao tác hay dữ liệu cá nhân.',
+    th: 'นับเฉพาะจำนวนการเข้าชมออนไลน์แบบไม่ระบุตัวตน ไม่บันทึกการกระทำหรือข้อมูลส่วนบุคคล'
   };
   function notice() {
-    const status = document.getElementById('updateStatus');
-    if (!status) return;
+    const anchor = document.querySelector('[data-text="privacy"]') || document.getElementById('updateStatus');
+    if (!anchor) return;
     const note = document.createElement('small');
+    note.className = 'privacy-note';
     note.dir = 'auto';
-    note.style.display = 'block';
-    note.style.overflowWrap = 'anywhere';
     function translate() {
       const lang = document.documentElement.lang.replace(/^zh-Hant.*$/, 'zh-TW').replace(/^zh-Hans.*$/, 'zh-CN');
-      note.textContent = (labels[lang] || labels.en) + ' · GoatCounter';
+      note.textContent = labels[lang] || labels.en;
     }
     translate();
-    status.after(note);
+    anchor.after(note);
     new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, {once:true});

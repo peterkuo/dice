@@ -1056,3 +1056,24 @@ for (const [code,labels] of Object.entries({
   "vi": {"fatalMsg": "Đã xảy ra lỗi. Hãy tải lại trang hoặc đặt lại cài đặt.", "fatalReload": "Tải lại", "fatalReset": "Đặt lại cài đặt"},
   "th": {"fatalMsg": "เกิดข้อผิดพลาด กรุณาโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่า", "fatalReload": "โหลดใหม่", "fatalReset": "รีเซ็ตการตั้งค่า"}
 })) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": {"tapDesktop": "Click the cup or press Space to roll", "offlineUpdatesTitle": "Updates & offline", "installTitle": "Add to Home Screen"},
+  "zh-TW": {"tapDesktop": "點擊骰盅或按空白鍵擲骰", "offlineUpdatesTitle": "更新與離線保存", "installTitle": "加入主畫面教學"},
+  "zh-CN": {"tapDesktop": "点击骰盅或按空格键掷骰", "offlineUpdatesTitle": "更新与离线保存", "installTitle": "添加到主屏幕"},
+  "ja": {"tapDesktop": "カップをクリックまたはスペースキーで振る", "offlineUpdatesTitle": "更新とオフライン保存", "installTitle": "ホーム画面に追加"},
+  "ko": {"tapDesktop": "컵을 클릭하거나 스페이스바를 눌러 굴리세요", "offlineUpdatesTitle": "업데이트 및 오프라인 저장", "installTitle": "홈 화면에 추가"},
+  "es": {"tapDesktop": "Haz clic en el cubilete o pulsa Espacio para lanzar", "offlineUpdatesTitle": "Actualizaciones y sin conexión", "installTitle": "Añadir a la pantalla de inicio"},
+  "pt": {"tapDesktop": "Clique no copo ou pressione Espaço para lançar", "offlineUpdatesTitle": "Atualizações e uso offline", "installTitle": "Adicionar à tela inicial"},
+  "fr": {"tapDesktop": "Cliquez sur le gobelet ou appuyez sur Espace pour lancer", "offlineUpdatesTitle": "Mises à jour et hors ligne", "installTitle": "Ajouter à l’écran d’accueil"},
+  "de": {"tapDesktop": "Auf den Becher klicken oder Leertaste zum Würfeln drücken", "offlineUpdatesTitle": "Updates & Offline-Nutzung", "installTitle": "Zum Startbildschirm hinzufügen"},
+  "it": {"tapDesktop": "Fai clic sul bicchiere o premi Spazio per lanciare", "offlineUpdatesTitle": "Aggiornamenti e offline", "installTitle": "Aggiungi alla schermata Home"},
+  "ru": {"tapDesktop": "Нажмите на стакан или пробел для броска", "offlineUpdatesTitle": "Обновления и офлайн", "installTitle": "Добавить на экран «Домой»"},
+  "tr": {"tapDesktop": "Atmak için kaba tıklayın veya Boşluk tuşuna basın", "offlineUpdatesTitle": "Güncellemeler ve çevrimdışı", "installTitle": "Ana ekrana ekle"},
+  "ar": {"tapDesktop": "انقر على الكوب أو اضغط مفتاح المسافة للرمي", "offlineUpdatesTitle": "التحديثات والعمل دون اتصال", "installTitle": "إضافة إلى الشاشة الرئيسية"},
+  "hi": {"tapDesktop": "फेंकने के लिए कप पर क्लिक करें या स्पेस दबाएँ", "offlineUpdatesTitle": "अपडेट और ऑफ़लाइन सहेजें", "installTitle": "होम स्क्रीन पर जोड़ें"},
+  "bn": {"tapDesktop": "চালতে কাপে ক্লিক করুন বা স্পেস চাপুন", "offlineUpdatesTitle": "আপডেট ও অফলাইন সংরক্ষণ", "installTitle": "হোম স্ক্রিনে যোগ করুন"},
+  "id": {"tapDesktop": "Klik cangkir atau tekan Spasi untuk melempar", "offlineUpdatesTitle": "Pembaruan & luring", "installTitle": "Tambahkan ke layar utama"},
+  "vi": {"tapDesktop": "Nhấp vào cốc hoặc nhấn phím Cách để tung", "offlineUpdatesTitle": "Cập nhật & ngoại tuyến", "installTitle": "Thêm vào màn hình chính"},
+  "th": {"tapDesktop": "คลิกถ้วยหรือกด Space เพื่อทอย", "offlineUpdatesTitle": "อัปเดตและใช้งานออฟไลน์", "installTitle": "เพิ่มลงหน้าจอโฮม"}
+})) Object.assign(messages[code],labels);

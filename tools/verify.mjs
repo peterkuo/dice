@@ -563,3 +563,23 @@ test('R2 baseline: Open Graph, design tokens, reduced motion, fatal handler, sch
     for (const k of ['fatalMsg', 'fatalReload', 'fatalReset']) assert.ok(t[k]?.trim(), lang + ' ' + k);
   }
 });
+
+test('v017 REVIEW fixes: #motion auto height & desktop state, Space/1-6 shortcuts, silent settings audio, collapsible Help', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  const site = read('site.js');
+  assert.match(css, /#motion\s*\{[^}]*min-height:\s*var\(--tap-min\);\s*height:\s*auto/);
+  assert.match(css, /#motion\[data-state="unsupported"\]::before\s*\{\s*display:\s*none\s*\}/);
+  assert.match(css, /@media\s*\(hover:\s*none\)\s*and\s*\(pointer:\s*coarse\)\s*\{\s*#offline small\s*\{\s*display:\s*none\s*\}\s*\}/);
+  assert.match(js, /event\.code === 'Space'/);
+  assert.match(js, /\^\[1-6\]\$/);
+  assert.match(js, /function toggleSound\(fromHeader\)/);
+  assert.match(js, /el\('audioEnabled'\)\.onchange\s*=\s*\(\)\s*=>\s*toggleSound\(false\)/);
+  assert.match(html, /<details id="offlineTools"[\s\S]*?<\/details>/);
+  assert.match(html, /<details id="installGuide"[\s\S]*?<\/details>/);
+  assert.doesNotMatch(site, /· GoatCounter/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const k of ['tapDesktop', 'offlineUpdatesTitle', 'installTitle']) assert.ok(t[k]?.trim(), lang + ' ' + k);
+  }
+});

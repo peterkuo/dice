@@ -126,13 +126,17 @@ option { background: #132e26 }
 :focus-visible, .icon:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
 .stage { min-width: 0; position: relative; margin: 6px calc(var(--w) * -.024) 0 }
 #cup { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; cursor: pointer }
-canvas { width: 100%; height: 100%; filter: drop-shadow(0 16px 16px #010c09a8); pointer-events: none }
+canvas { width: 100%; height: 100%; filter: drop-shadow(0 16px 16px #010c09a8); pointer-events: none; transition: filter 160ms ease, transform 90ms ease }
+@media (hover: hover) {
+  #cup:not(:disabled):hover canvas { filter: drop-shadow(0 16px 20px #010c09c8) drop-shadow(0 0 18px #ebcb931f) }
+}
 #cup:active { filter: none }
+#cup:not(:disabled):active canvas { transform: scale(.985) }
 #cup:disabled { opacity: 1 }
 .feedback { position: relative; justify-self: center; width: 100%; min-width: 0; margin-top: 8px }
 #motion {
   gap: 9px; color: var(--accent); font-weight: 500; font-size: clamp(13px, 1.6vmin, 16px); line-height: 1.35;
-  padding: 0 14px; width: min(100%, 28rem); height: var(--tap-min); overflow-wrap: anywhere; text-align: center;
+  padding: 8px 14px; width: min(100%, 28rem); min-height: var(--tap-min); height: auto; overflow-wrap: anywhere; text-align: center;
   border-radius: 999px; border: 1px solid transparent;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -142,8 +146,23 @@ canvas { width: 100%; height: 100%; filter: drop-shadow(0 16px 16px #010c09a8); 
 }
 #motion::before { content: ""; width: 7px; height: 7px; flex: none; background: currentColor; border-radius: 50% }
 #motion:disabled { opacity: 1; color: #c5d1ca }
+#motion[data-state="unsupported"] {
+  background: none; border-color: transparent; color: var(--ink-soft); font-weight: 400; cursor: default;
+}
+#motion[data-state="unsupported"]::before { display: none }
 #motion[data-state="active"] { color: #94e1b6 }
 #motion[data-state="denied"], #motion[data-state="retry"] { color: #ffc282 }
+#motion.nudge {
+  background: color-mix(in srgb, #94e1b6 14%, transparent);
+  border-color: color-mix(in srgb, #94e1b6 65%, transparent);
+  animation: motion-nudge 380ms ease;
+}
+@keyframes motion-nudge {
+  0%, 100% { transform: translateX(0) }
+  25% { transform: translateX(-4px) }
+  55% { transform: translateX(4px) }
+  80% { transform: translateX(-2px) }
+}
 #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .row { justify-content: space-between; gap: 12px; min-height: 68px; border-top: 1px solid var(--line) }
 .stepper { justify-content: space-between; flex: none; width: 132px; border-radius: 30px; border: 1px solid #c2d6bd66; background: #081b164d }
@@ -186,6 +205,14 @@ p { margin-top: .35rem; color: #d0dcd3; line-height: 1.58 }
   padding: 2px 7px; border-radius: 6px; background: #081c187a;
   color: var(--ink-soft); font-size: .78rem; font-variant-numeric: tabular-nums;
 }
+@media (hover: none) and (pointer: coarse) {
+  #offline small { display: none }
+}
+.help-group { margin-block: .85rem; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap: anywhere }
+.help-group summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+.help-group[open] { padding-bottom: 6px }
+.help-group h3:first-of-type { margin-top: .45rem }
+.privacy-note { display: block; margin-top: -.15rem; margin-bottom: .75rem; color: var(--ink-soft); font-size: .86rem; overflow-wrap: anywhere }
 #share {
   margin-block: .85rem .5rem; color: var(--accent); font-weight: 500;
   border-color: color-mix(in srgb, var(--accent) 42%, var(--line-strong));
@@ -410,7 +437,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v016';
+const RELEASE = 'v017';
 </script>
 <script>
 'use strict';
@@ -1470,6 +1497,27 @@ for (const [code,labels] of Object.entries({
   "id": {"fatalMsg": "Terjadi kesalahan. Muat ulang halaman atau atur ulang setelan.", "fatalReload": "Muat ulang", "fatalReset": "Atur ulang setelan"},
   "vi": {"fatalMsg": "Đã xảy ra lỗi. Hãy tải lại trang hoặc đặt lại cài đặt.", "fatalReload": "Tải lại", "fatalReset": "Đặt lại cài đặt"},
   "th": {"fatalMsg": "เกิดข้อผิดพลาด กรุณาโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่า", "fatalReload": "โหลดใหม่", "fatalReset": "รีเซ็ตการตั้งค่า"}
+})) Object.assign(messages[code],labels);
+
+for (const [code,labels] of Object.entries({
+  "en": {"tapDesktop": "Click the cup or press Space to roll", "offlineUpdatesTitle": "Updates & offline", "installTitle": "Add to Home Screen"},
+  "zh-TW": {"tapDesktop": "點擊骰盅或按空白鍵擲骰", "offlineUpdatesTitle": "更新與離線保存", "installTitle": "加入主畫面教學"},
+  "zh-CN": {"tapDesktop": "点击骰盅或按空格键掷骰", "offlineUpdatesTitle": "更新与离线保存", "installTitle": "添加到主屏幕"},
+  "ja": {"tapDesktop": "カップをクリックまたはスペースキーで振る", "offlineUpdatesTitle": "更新とオフライン保存", "installTitle": "ホーム画面に追加"},
+  "ko": {"tapDesktop": "컵을 클릭하거나 스페이스바를 눌러 굴리세요", "offlineUpdatesTitle": "업데이트 및 오프라인 저장", "installTitle": "홈 화면에 추가"},
+  "es": {"tapDesktop": "Haz clic en el cubilete o pulsa Espacio para lanzar", "offlineUpdatesTitle": "Actualizaciones y sin conexión", "installTitle": "Añadir a la pantalla de inicio"},
+  "pt": {"tapDesktop": "Clique no copo ou pressione Espaço para lançar", "offlineUpdatesTitle": "Atualizações e uso offline", "installTitle": "Adicionar à tela inicial"},
+  "fr": {"tapDesktop": "Cliquez sur le gobelet ou appuyez sur Espace pour lancer", "offlineUpdatesTitle": "Mises à jour et hors ligne", "installTitle": "Ajouter à l’écran d’accueil"},
+  "de": {"tapDesktop": "Auf den Becher klicken oder Leertaste zum Würfeln drücken", "offlineUpdatesTitle": "Updates & Offline-Nutzung", "installTitle": "Zum Startbildschirm hinzufügen"},
+  "it": {"tapDesktop": "Fai clic sul bicchiere o premi Spazio per lanciare", "offlineUpdatesTitle": "Aggiornamenti e offline", "installTitle": "Aggiungi alla schermata Home"},
+  "ru": {"tapDesktop": "Нажмите на стакан или пробел для броска", "offlineUpdatesTitle": "Обновления и офлайн", "installTitle": "Добавить на экран «Домой»"},
+  "tr": {"tapDesktop": "Atmak için kaba tıklayın veya Boşluk tuşuna basın", "offlineUpdatesTitle": "Güncellemeler ve çevrimdışı", "installTitle": "Ana ekrana ekle"},
+  "ar": {"tapDesktop": "انقر على الكوب أو اضغط مفتاح المسافة للرمي", "offlineUpdatesTitle": "التحديثات والعمل دون اتصال", "installTitle": "إضافة إلى الشاشة الرئيسية"},
+  "hi": {"tapDesktop": "फेंकने के लिए कप पर क्लिक करें या स्पेस दबाएँ", "offlineUpdatesTitle": "अपडेट और ऑफ़लाइन सहेजें", "installTitle": "होम स्क्रीन पर जोड़ें"},
+  "bn": {"tapDesktop": "চালতে কাপে ক্লিক করুন বা স্পেস চাপুন", "offlineUpdatesTitle": "আপডেট ও অফলাইন সংরক্ষণ", "installTitle": "হোম স্ক্রিনে যোগ করুন"},
+  "id": {"tapDesktop": "Klik cangkir atau tekan Spasi untuk melempar", "offlineUpdatesTitle": "Pembaruan & luring", "installTitle": "Tambahkan ke layar utama"},
+  "vi": {"tapDesktop": "Nhấp vào cốc hoặc nhấn phím Cách để tung", "offlineUpdatesTitle": "Cập nhật & ngoại tuyến", "installTitle": "Thêm vào màn hình chính"},
+  "th": {"tapDesktop": "คลิกถ้วยหรือกด Space เพื่อทอย", "offlineUpdatesTitle": "อัปเดตและใช้งานออฟไลน์", "installTitle": "เพิ่มลงหน้าจอโฮม"}
 })) Object.assign(messages[code],labels);
 </script>
 <script>
@@ -15365,6 +15413,22 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
   openPanel(false);
 });
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog.open) return;
+  const tag = event.target?.tagName || '';
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+  if (event.key === ' ' || event.code === 'Space') {
+    if (/^(BUTTON|A|SUMMARY)$/.test(tag)) return;
+    if (!el('cup').disabled) {
+      event.preventDefault();
+      begin(true);
+    }
+    return;
+  }
+  if (/^[1-6]$/.test(event.key)) {
+    change(Number(event.key));
+  }
+});
 let shareToastTimer;
 function showShareToast(message) {
   const toast = el('shareToast');
@@ -15478,7 +15542,7 @@ function showMotion() {
   const caption=motion.querySelector('span');
   let hint=labels[motionState];
   if (enabled && lockTipTimer!==undefined) hint=labels[lockTipKey];
-  else if (motionState==='unsupported') hint=labels.tap;
+  else if (motionState==='unsupported') hint=!touch && labels.tapDesktop ? labels.tapDesktop : labels.tap;
   else if (['enable','needsHttps','retry'].includes(motionState)) hint+=' · '+labels.tap;
   if (caption.textContent!==hint) caption.textContent=hint;
   motion.setAttribute('aria-pressed',String(enabled));
@@ -15504,18 +15568,19 @@ function showSound() {
   el('soundNotice').textContent=failed && !dialog.open ? labels.soundBlocked : '';
   noticeTimer=setTimeout(()=>{el('soundNotice').textContent='';},4000);
 }
-el('audioEnabled').onchange=()=>sound.click();
-sound.onclick=()=>{
+function toggleSound(fromHeader) {
   audio.enabled=!audio.enabled;
   try { localStorage.setItem('webDice.sound',audio.enabled?'on':'off'); } catch {}
   showSound();
   if (!audio.enabled) return audio.stop();
-  el('soundNotice').textContent=labels.soundHint;
+  if (fromHeader) el('soundNotice').textContent=labels.soundHint;
   audio.unlock().then(ok=>{
-    if (ok && phase!=='rolling') audio.hit('dice',10);
+    if (ok && fromHeader && phase!=='rolling') audio.hit('dice',10);
     else if (!ok) showSound();
   });
-};
+}
+el('audioEnabled').onchange=()=>toggleSound(false);
+sound.onclick=()=>toggleSound(true);
 el('listen').onclick=()=>audio.preview();
 function impact(kind,speed,x) {
   if (!dialog.open) audio.hit(kind,speed,x,hitDelay);
@@ -15608,9 +15673,20 @@ function change(n) {
 }
 el('subtract').onclick=()=>change(total-1);
 el('add').onclick=()=>change(total+1);
+let nudgeTimer;
+function nudgeMotion() {
+  motion.classList.remove('nudge');
+  void motion.offsetWidth;
+  motion.classList.add('nudge');
+  clearTimeout(nudgeTimer);
+  nudgeTimer=setTimeout(()=>motion.classList.remove('nudge'),420);
+}
 el('cup').onclick=()=>{
   if (!el('cup').disabled) begin(true);
 };
+document.querySelector('.stage')?.addEventListener('pointerdown',()=>{
+  if (motionState==='active') nudgeMotion();
+});
 
 function onMotion(event) {
   if (document.hidden || dialog.open) return;

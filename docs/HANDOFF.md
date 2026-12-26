@@ -1,5 +1,28 @@
 # dice（原 webDice）接手紀錄
 
+## v017 · 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕（2026-12-26）
+
+- **修繕依據**：依 `docs/REVIEW.md`（原評分 82）修復關鍵 Bug 與 Top 3 高槓桿升級項目，不改動《專案憲法》（主舞台維持極簡不列數字、保留骰寶工藝視覺與底部單列規格）。
+- **已實作項目**：
+  1. **修正 `#motion` 固定高度裁切與桌面「死按鈕」觀感**：
+     - `style.css` 將 `#motion` 由固定 `height: var(--tap-min)` 改為 `min-height: var(--tap-min); height: auto; padding: 8px 14px;`，避免窄螢幕或長語系雙句換行時上下裁切。
+     - `#motion[data-state="unsupported"]` 移除圓點（`::before { display: none }`）與膠囊邊框／hover 視覺，改為低調純文字指引；桌機無觸控環境顯示 `tapDesktop`（18 語系補齊，如「點擊骰盅或按空白鍵擲骰」）。
+     - 桌機補齊 `#cup` 細微 hover 柔光與按下縮放回饋；感應啟用（`motionState === 'active'`）誤點骰盅時，底部 `#motion` 觸發 `.nudge` 邊框微閃與短震動提示（尊重 `prefers-reduced-motion`）。
+  2. **補齊桌面全域 `Space` 擲骰、`1`–`6` 換顆數與設定內切音效靜默防呆**：
+     - `app.js` 新增全域 `keydown` 監聽，支援未開彈窗且未聚焦輸入項／按鈕時按 `Space` 擲骰，以及數字鍵 `1`–`6` 直接切換骰子顆數。
+     - 抽出 `toggleSound(fromHeader)`，使設定彈窗內切換 `#audioEnabled` 靜默生效，不再於 `<dialog>` 遮罩後方偷跳主畫面 `#soundNotice` 或發出突兀提示音。
+  3. **「？」說明彈窗減重摺疊與去工程師腔**：
+     - `index.html` 將「更新與離線保存（`#offlineTools`）」與「加入主畫面教學（`#installGuide`）」收進 `<details class="help-group">`（46px 觸控友善 `summary`），獨立安裝版開啟時由 `site.js` 自動展開 `#offlineTools` 方便一鍵更新；18 語系補齊 `offlineUpdatesTitle` 與 `installTitle`。
+     - 純觸控裝置透過 `@media (hover: none) and (pointer: coarse)` 隱藏 `#offline small` 的 `Ctrl+S · ⌘S` 桌機快捷鍵雜訊。
+     - `site.js` 移除更新狀態旁錯位的 `· GoatCounter` 技術字樣，改於隱私段落下方顯示 18 語系白話匿名統計說明。
+  4. **編版與離線單檔重建**：`version.js` 編為 `v017`，已執行 `node tools/offline.mjs` 重建 `offline.html`。
+- **驗證結果**：
+  - `node --test tools/verify.mjs`：**33/33 PASS**（含新增 `v017 REVIEW fixes` 單元測試）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs dice`：**PASS（0 error, 0 warn）**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs dice`：**PASS（5/5 gates）**。
+  - 無頭 Edge 互動驗證：`Space` 擲骰、`1`–`6` 換顆數、設定彈窗切音效零 `#soundNotice` 洩漏、純桌機 `unsupported` 狀態無圓點純文字提示、「？」折疊區預設收合皆 **PASS**，0 `console.error` / `pageerror`。
+- **待測／待同步項目**：實機 HTTPS（iPhone/iPad Safari、Android Chrome）搖動感應驗證仍為待辦；公開目錄 `webApps` 同步交由 `directory-queue`／總控批次處理。
+
 ## v016 · R2 規範升級、UI 質感打磨與 CI（2026-12-25）
 
 - **查核基準**：對齊 `webapp-kit` 最新規範（含 `d6540e5` 四層知識庫、防禦性前端、Design Tokens、Open Graph 與 GitHub Actions CI 範本）；`origin/main` 基準為 `v015`（`5deed9d`）。

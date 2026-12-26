@@ -129,6 +129,22 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
   openPanel(false);
 });
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || dialog.open) return;
+  const tag = event.target?.tagName || '';
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+  if (event.key === ' ' || event.code === 'Space') {
+    if (/^(BUTTON|A|SUMMARY)$/.test(tag)) return;
+    if (!el('cup').disabled) {
+      event.preventDefault();
+      begin(true);
+    }
+    return;
+  }
+  if (/^[1-6]$/.test(event.key)) {
+    change(Number(event.key));
+  }
+});
 let shareToastTimer;
 function showShareToast(message) {
   const toast = el('shareToast');
@@ -242,7 +258,7 @@ function showMotion() {
   const caption=motion.querySelector('span');
   let hint=labels[motionState];
   if (enabled && lockTipTimer!==undefined) hint=labels[lockTipKey];
-  else if (motionState==='unsupported') hint=labels.tap;
+  else if (motionState==='unsupported') hint=!touch && labels.tapDesktop ? labels.tapDesktop : labels.tap;
   else if (['enable','needsHttps','retry'].includes(motionState)) hint+=' · '+labels.tap;
   if (caption.textContent!==hint) caption.textContent=hint;
   motion.setAttribute('aria-pressed',String(enabled));
@@ -268,18 +284,19 @@ function showSound() {
   el('soundNotice').textContent=failed && !dialog.open ? labels.soundBlocked : '';
   noticeTimer=setTimeout(()=>{el('soundNotice').textContent='';},4000);
 }
-el('audioEnabled').onchange=()=>sound.click();
-sound.onclick=()=>{
+function toggleSound(fromHeader) {
   audio.enabled=!audio.enabled;
   try { localStorage.setItem('webDice.sound',audio.enabled?'on':'off'); } catch {}
   showSound();
   if (!audio.enabled) return audio.stop();
-  el('soundNotice').textContent=labels.soundHint;
+  if (fromHeader) el('soundNotice').textContent=labels.soundHint;
   audio.unlock().then(ok=>{
-    if (ok && phase!=='rolling') audio.hit('dice',10);
+    if (ok && fromHeader && phase!=='rolling') audio.hit('dice',10);
     else if (!ok) showSound();
   });
-};
+}
+el('audioEnabled').onchange=()=>toggleSound(false);
+sound.onclick=()=>toggleSound(true);
 el('listen').onclick=()=>audio.preview();
 function impact(kind,speed,x) {
   if (!dialog.open) audio.hit(kind,speed,x,hitDelay);
@@ -372,9 +389,20 @@ function change(n) {
 }
 el('subtract').onclick=()=>change(total-1);
 el('add').onclick=()=>change(total+1);
+let nudgeTimer;
+function nudgeMotion() {
+  motion.classList.remove('nudge');
+  void motion.offsetWidth;
+  motion.classList.add('nudge');
+  clearTimeout(nudgeTimer);
+  nudgeTimer=setTimeout(()=>motion.classList.remove('nudge'),420);
+}
 el('cup').onclick=()=>{
   if (!el('cup').disabled) begin(true);
 };
+document.querySelector('.stage')?.addEventListener('pointerdown',()=>{
+  if (motionState==='active') nudgeMotion();
+});
 
 function onMotion(event) {
   if (document.hidden || dialog.open) return;

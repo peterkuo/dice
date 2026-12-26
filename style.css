@@ -110,13 +110,17 @@ option { background: #132e26 }
 :focus-visible, .icon:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
 .stage { min-width: 0; position: relative; margin: 6px calc(var(--w) * -.024) 0 }
 #cup { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; cursor: pointer }
-canvas { width: 100%; height: 100%; filter: drop-shadow(0 16px 16px #010c09a8); pointer-events: none }
+canvas { width: 100%; height: 100%; filter: drop-shadow(0 16px 16px #010c09a8); pointer-events: none; transition: filter 160ms ease, transform 90ms ease }
+@media (hover: hover) {
+  #cup:not(:disabled):hover canvas { filter: drop-shadow(0 16px 20px #010c09c8) drop-shadow(0 0 18px #ebcb931f) }
+}
 #cup:active { filter: none }
+#cup:not(:disabled):active canvas { transform: scale(.985) }
 #cup:disabled { opacity: 1 }
 .feedback { position: relative; justify-self: center; width: 100%; min-width: 0; margin-top: 8px }
 #motion {
   gap: 9px; color: var(--accent); font-weight: 500; font-size: clamp(13px, 1.6vmin, 16px); line-height: 1.35;
-  padding: 0 14px; width: min(100%, 28rem); height: var(--tap-min); overflow-wrap: anywhere; text-align: center;
+  padding: 8px 14px; width: min(100%, 28rem); min-height: var(--tap-min); height: auto; overflow-wrap: anywhere; text-align: center;
   border-radius: 999px; border: 1px solid transparent;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -126,8 +130,23 @@ canvas { width: 100%; height: 100%; filter: drop-shadow(0 16px 16px #010c09a8); 
 }
 #motion::before { content: ""; width: 7px; height: 7px; flex: none; background: currentColor; border-radius: 50% }
 #motion:disabled { opacity: 1; color: #c5d1ca }
+#motion[data-state="unsupported"] {
+  background: none; border-color: transparent; color: var(--ink-soft); font-weight: 400; cursor: default;
+}
+#motion[data-state="unsupported"]::before { display: none }
 #motion[data-state="active"] { color: #94e1b6 }
 #motion[data-state="denied"], #motion[data-state="retry"] { color: #ffc282 }
+#motion.nudge {
+  background: color-mix(in srgb, #94e1b6 14%, transparent);
+  border-color: color-mix(in srgb, #94e1b6 65%, transparent);
+  animation: motion-nudge 380ms ease;
+}
+@keyframes motion-nudge {
+  0%, 100% { transform: translateX(0) }
+  25% { transform: translateX(-4px) }
+  55% { transform: translateX(4px) }
+  80% { transform: translateX(-2px) }
+}
 #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .row { justify-content: space-between; gap: 12px; min-height: 68px; border-top: 1px solid var(--line) }
 .stepper { justify-content: space-between; flex: none; width: 132px; border-radius: 30px; border: 1px solid #c2d6bd66; background: #081b164d }
@@ -170,6 +189,14 @@ p { margin-top: .35rem; color: #d0dcd3; line-height: 1.58 }
   padding: 2px 7px; border-radius: 6px; background: #081c187a;
   color: var(--ink-soft); font-size: .78rem; font-variant-numeric: tabular-nums;
 }
+@media (hover: none) and (pointer: coarse) {
+  #offline small { display: none }
+}
+.help-group { margin-block: .85rem; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap: anywhere }
+.help-group summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+.help-group[open] { padding-bottom: 6px }
+.help-group h3:first-of-type { margin-top: .45rem }
+.privacy-note { display: block; margin-top: -.15rem; margin-bottom: .75rem; color: var(--ink-soft); font-size: .86rem; overflow-wrap: anywhere }
 #share {
   margin-block: .85rem .5rem; color: var(--accent); font-weight: 500;
   border-color: color-mix(in srgb, var(--accent) 42%, var(--line-strong));
