@@ -34,6 +34,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box }
+[hidden] { display: none !important; }
 @supports (height: 1svh) {
   :root { --top-gap: clamp(40px, 5svh, 72px) }
 }
@@ -437,7 +438,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v017';
+const RELEASE = 'v018';
 </script>
 <script>
 'use strict';
@@ -15286,10 +15287,10 @@ if (typeof module!=='undefined') module.exports=DiceAudio;
 
 const el = id => document.getElementById(id);
 const SCHEMA_VERSION = 1;
-const storageKey = 'webDice.language';
+const storageKey = 'dice.language';
 function readMeta() {
   try {
-    const raw = localStorage.getItem('webDice.meta');
+    const raw = localStorage.getItem('dice.meta');
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object' && Number.isInteger(parsed.schemaVersion) && parsed.schemaVersion >= 1) {
@@ -15299,7 +15300,7 @@ function readMeta() {
   return null;
 }
 if (readMeta()?.schemaVersion !== SCHEMA_VERSION) {
-  try { localStorage.setItem('webDice.meta', JSON.stringify({ schemaVersion: SCHEMA_VERSION })); } catch {}
+  try { localStorage.setItem('dice.meta', JSON.stringify({ schemaVersion: SCHEMA_VERSION })); } catch {}
 }
 
 let fatalShown = false;
@@ -15318,10 +15319,10 @@ function showFatal() {
 }
 el('fatalReload')?.addEventListener('click', () => history.go(0));
 el('fatalReset')?.addEventListener('click', () => {
-  try { localStorage.removeItem('webDice.language'); } catch {}
-  try { localStorage.removeItem('webDice.dice'); } catch {}
-  try { localStorage.removeItem('webDice.sound'); } catch {}
-  try { localStorage.removeItem('webDice.meta'); } catch {}
+  try { localStorage.removeItem('dice.language'); } catch {}
+  try { localStorage.removeItem('dice.dice'); } catch {}
+  try { localStorage.removeItem('dice.sound'); } catch {}
+  try { localStorage.removeItem('dice.meta'); } catch {}
   history.go(0);
 });
 window.addEventListener('error', event => {
@@ -15551,10 +15552,10 @@ function showMotion() {
 }
 
 let total=3;
-try { total=Number(localStorage.getItem('webDice.dice')) || 3; } catch {}
+try { total=Number(localStorage.getItem('dice.dice')) || 3; } catch {}
 if (!Number.isInteger(total) || total<1 || total>6) total=3;
 const sound=el('sound'), audio=new DiceAudio.Player(showSound);
-try { audio.enabled=localStorage.getItem('webDice.sound')!=='off'; } catch {}
+try { audio.enabled=localStorage.getItem('dice.sound')!=='off'; } catch {}
 let noticeTimer, hitDelay=0;
 function showSound() {
   el('audioEnabled').checked=audio.enabled;
@@ -15570,7 +15571,7 @@ function showSound() {
 }
 function toggleSound(fromHeader) {
   audio.enabled=!audio.enabled;
-  try { localStorage.setItem('webDice.sound',audio.enabled?'on':'off'); } catch {}
+  try { localStorage.setItem('dice.sound',audio.enabled?'on':'off'); } catch {}
   showSound();
   if (!audio.enabled) return audio.stop();
   if (fromHeader) el('soundNotice').textContent=labels.soundHint;
@@ -15663,7 +15664,7 @@ function begin(byTap) {
 function change(n) {
   if (phase==='rolling' || n<1 || n>6) return;
   total=n;
-  try {localStorage.setItem('webDice.dice',String(n));} catch {}
+  try {localStorage.setItem('dice.dice',String(n));} catch {}
   cup=new Dice.Cup(n,impact);
   phase='ready';
   seen=false;

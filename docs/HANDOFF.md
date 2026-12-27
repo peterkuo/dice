@@ -1,5 +1,9 @@
 # dice（原 webDice）接手紀錄
 
+## v018 · R114 儲存鍵遷移與 R105 `[hidden]` 修繕（基準 v017 `1d0de66`）
+
+- **本輪重點（`v018`）**：`app.js` 儲存鍵由 `webDice.*` 遷至 `dice.*`（`language`/`meta`/`dice`/`sound`）；`style.css` 補上全域 `[hidden] { display: none !important; }`（R105/R143）；升版 `v018` 並重建 `offline.html`；`stability-lint` 達 0 error。`history/v*.html` 與 `tools/history.mjs` 既有封存前綴保留以通過 `tools/history.test.mjs`。
+
 ## v017 · 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕（2026-12-26）
 
 - **修繕依據**：依 `docs/REVIEW.md`（原評分 82）修復關鍵 Bug 與 Top 3 高槓桿升級項目，不改動《專案憲法》（主舞台維持極簡不列數字、保留骰寶工藝視覺與底部單列規格）。

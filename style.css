@@ -18,6 +18,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box }
+[hidden] { display: none !important; }
 @supports (height: 1svh) {
   :root { --top-gap: clamp(40px, 5svh, 72px) }
 }
