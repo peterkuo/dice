@@ -110,7 +110,7 @@ async function testPortrait(context) {
   console.log('Portrait lock, platform hints, timeout, release, stale grants and foreground recovery passed');
 }
 
-const browser=await chromium.launch({channel:'msedge'});
+const browser=await chromium.launch({channel:'chrome'});
 try {
   const errors=[];
   const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844},locale:'zh-TW'});
