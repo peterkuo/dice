@@ -583,3 +583,5 @@ test('v017 REVIEW fixes: #motion auto height & desktop state, Space/1-6 shortcut
     for (const k of ['tapDesktop', 'offlineUpdatesTitle', 'installTitle']) assert.ok(t[k]?.trim(), lang + ' ' + k);
   }
 });
+
+import '../tests/constitution.test.mjs';

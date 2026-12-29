@@ -1,5 +1,10 @@
 # dice（原 webDice）接手紀錄
 
+## v018 · 骰盅的物理手感（定案追溯）
+
+只補定案依據與驗收索引，未變更產品。見 [知識庫第一層](KNOWLEDGE.md) 的 `keep-dice` 與 [驗收範圍](../tools/test-profile.json)。相關修改先對照原例、邊界和恢復步驟。裝置能力另驗，索引不代表實機通過。
+
+
 ## v018 · R114 儲存鍵遷移與 R105 `[hidden]` 修繕（基準 v017 `1d0de66`）
 
 - **本輪重點（`v018`）**：`app.js` 儲存鍵由 `webDice.*` 遷至 `dice.*`（`language`/`meta`/`dice`/`sound`）；`style.css` 補上全域 `[hidden] { display: none !important; }`（R105/R143）；升版 `v018` 並重建 `offline.html`；`stability-lint` 達 0 error。`history/v*.html` 與 `tools/history.mjs` 既有封存前綴保留以通過 `tools/history.test.mjs`。
